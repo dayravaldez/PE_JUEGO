@@ -119,9 +119,9 @@ typedef struct
     bool activo;
     tipo_enemigo tipo;
     int resistencia;
-    sTproyectil pro_ene;
     float temp_pro;
     float iter_pro;
+    sTproyectil pro_ene[5];
 
 } sTenemigo;
 
