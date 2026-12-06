@@ -16,14 +16,15 @@
 
 void dibujar(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos);
 void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos);
-void d_victoria(pantalla_juego &pantalla, int ancho, int alto);
-void d_gameover(pantalla_juego &pantalla, int ancho, int alto);
+void d_victoria(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos);
+void d_gameover(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos);
 void cargar(sTrecur &recursos);
 void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos);
 void iniciar_areas_menu(sTboton &areas, int ancho, int alto);
 void d_planetas(sTrecur &recursos);
 void seleccionar_planeta(sTrecur &recursos, pantalla_juego &pantalla);
 void configurar_nivel(sTrecur &recursos);
+int d_boton_menu(Texture2D imagenes[2], int ancho, int y);
 
 int main()
 {
@@ -80,11 +81,11 @@ void dibujar(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
         break;
 
     case victoria:
-        d_victoria(pantalla, ancho, alto);
-
+        d_victoria(pantalla, ancho, alto, recursos);
         break;
     case gameover:
-        d_gameover(pantalla, ancho, alto);
+        d_gameover(pantalla, ancho, alto, recursos);
+        break;
 
         break;
 
@@ -100,6 +101,10 @@ void cargar(sTrecur &recursos)
 
     recursos.imagenes.cielo = LoadTexture("imagenes/fondo.png");
     recursos.imagenes.juego = LoadTexture("imagenes/fondo_juego.png");
+    recursos.imagenes.fondo_victoria = LoadTexture("imagenes/fondo_victoria.png");
+    recursos.imagenes.fondo_gameover = LoadTexture("imagenes/fondo_gameover.png");
+    SetTextureFilter(recursos.imagenes.fondo_victoria, TEXTURE_FILTER_POINT);
+    SetTextureFilter(recursos.imagenes.fondo_gameover, TEXTURE_FILTER_POINT);
 
     recursos.imagenes.planetas[0] = LoadTexture("imagenes/mercurio.png");
     recursos.imagenes.planetas[1] = LoadTexture("imagenes/venus.png");
@@ -115,10 +120,12 @@ void cargar(sTrecur &recursos)
     recursos.imagenes.ene_rapido = LoadTexture("imagenes/ene_rapido.png");
     recursos.imagenes.ene_resis = LoadTexture("imagenes/ene_resis.png");
     recursos.imagenes.ene_roca = LoadTexture("imagenes/ene_roca.png");
-    recursos.imagenes.nave = LoadTexture("imagenes/nave.png");
-    recursos.imagenes.boton = LoadTexture("imagenes/boton_comenzar.png"); // pao
-    SetTextureFilter(recursos.imagenes.boton, TEXTURE_FILTER_POINT);      // pao
 
+    recursos.imagenes.boton = LoadTexture("imagenes/boton_comenzar.png"); 
+    recursos.imagenes.boton_victoria[0] = LoadTexture("imagenes/boton_victoria.png");
+    recursos.imagenes.boton_victoria[1] = LoadTexture("imagenes/boton_victoria_sel.png");
+    recursos.imagenes.boton_gameover[0] = LoadTexture("imagenes/boton_gameover.png");
+    recursos.imagenes.boton_gameover[1] = LoadTexture("imagenes/boton_gameover_sel.png");
     for (int i = 0; i < 8; i++)
     {
         recursos.planteas.desblo[i] = false;
@@ -320,96 +327,78 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
     }
 }
 
-void d_victoria(pantalla_juego &pantalla, int ancho, int alto)
+int d_boton_menu(Texture2D imagenes[2], int ancho, int y)
 {
-    const char *titulo = "¡FELICIDADES!";
-    const char *mensaje = "HAS COMPLETADO EL SISTEMA SOLAR";
-    const char *opcion = "REGRESAR AL MENU";
+    float escala = 1.5f;
+    int encima = 0;
 
-    ClearBackground(BLACK);
+    Rectangle area = {
+        (ancho - imagenes[0].width * escala) / 2.0f,
+        (float)y,
+        imagenes[0].width * escala,
+        imagenes[0].height * escala};
 
-    DrawText(
-        titulo,
-        (ancho - MeasureText(titulo, 60)) / 2,
-        alto / 4,
-        60,
-        GOLD);
-
-    DrawText(
-        mensaje,
-        (ancho - MeasureText(mensaje, 30)) / 2,
-        alto / 2 - 20,
-        30,
-        WHITE);
-
-    Rectangle boton =
-        {
-            (float)(ancho / 2 - 160),
-            (float)(alto / 2 + 60),
-            320,
-            65};
-
-    DrawRectangleRec(boton, DARKGREEN);
-    DrawRectangleLinesEx(boton, 3, WHITE);
-
-    DrawText(
-        opcion,
-        (ancho - MeasureText(opcion, 25)) / 2,
-        boton.y + 20,
-        25,
-        WHITE);
-
-    if (CheckCollisionPointRec(GetMousePosition(), boton))
+    if (CheckCollisionPointRec(GetMousePosition(), area))
     {
-        DrawRectangleLinesEx(boton, 4, YELLOW);
+        encima = 1;
+    }
 
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    DrawTexturePro(
+        imagenes[encima],
+        {0, 0, (float)imagenes[encima].width, (float)imagenes[encima].height},
+        area,
+        {0, 0},
+        0,
+        WHITE);
+
+    if (encima == 1)
+    {
+        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         {
-            pantalla = menu;
+            return 1;
         }
+    }
+
+    return 0;
+}
+
+void d_victoria(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
+{
+    DrawTexturePro(
+        recursos.imagenes.fondo_victoria,
+        {0, 0, (float)recursos.imagenes.fondo_victoria.width, (float)recursos.imagenes.fondo_victoria.height},
+        {0, 0, (float)ancho, (float)alto},
+        {0, 0},
+        0,
+        WHITE);
+
+    if (d_boton_menu(recursos.imagenes.boton_victoria, ancho, (int)(alto * 0.78f)) == 1)
+    {
+        recursos.progreso.vidas = 3;
+        recursos.progreso.nivel_actual = -1;
+        iniciar_nave(recursos, ancho, alto);
+        iniciar_enemigos(recursos);
+        pantalla = menu;
     }
 }
 
-void d_gameover(pantalla_juego &pantalla, int ancho, int alto)
+void d_gameover(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 {
-
-    const char *titulo = "GAME OVER";
-    const char *opcion = "REGRESAR AL MENU";
-
-    ClearBackground(BLACK);
-
-    DrawText(
-        titulo,
-        (ancho - MeasureText(titulo, 60)) / 2,
-        alto / 3,
-        60,
-        RED);
-
-    Rectangle boton =
-        {
-            (float)(ancho / 2 - 160),
-            (float)(alto / 2 + 30),
-            320,
-            65};
-
-    DrawRectangleRec(boton, DARKBLUE);
-    DrawRectangleLinesEx(boton, 3, WHITE);
-
-    DrawText(
-        opcion,
-        (ancho - MeasureText(opcion, 25)) / 2,
-        boton.y + 20,
-        25,
+    DrawTexturePro(
+        recursos.imagenes.fondo_gameover,
+        {0, 0, (float)recursos.imagenes.fondo_gameover.width, (float)recursos.imagenes.fondo_gameover.height},
+        {0, 0, (float)ancho, (float)alto},
+        {0, 0},
+        0,
         WHITE);
 
-    if (CheckCollisionPointRec(GetMousePosition(), boton))
+    if (d_boton_menu(recursos.imagenes.boton_gameover, ancho, (int)(alto * 0.78f)) == 1)
     {
-        DrawRectangleLinesEx(boton, 4, YELLOW);
-
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-        {
-            pantalla = menu;
-        }
+        recursos.progreso.vidas = 3;
+        recursos.progreso.nivel_actual = -1;
+        iniciar_nave(recursos, ancho, alto);
+        iniciar_enemigos(recursos);
+        pantalla = menu;
     }
 }
 

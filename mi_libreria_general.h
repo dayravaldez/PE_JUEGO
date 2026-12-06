@@ -48,6 +48,10 @@ typedef struct
     Texture2D ene_resis;
     Texture2D nave;
     Texture2D boton;
+    Texture2D fondo_victoria;
+    Texture2D fondo_gameover;
+    Texture2D boton_victoria[2];
+    Texture2D boton_gameover[2];
 
 } sTimagen;
 
