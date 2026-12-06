@@ -21,69 +21,52 @@ void d_desafio(sTrecur &recursos, pantalla_juego &pantalla, int ancho, int alto)
 void generar_respuestas_desafio(sTrecur &recursos);
 void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla);
 
+
 void cargar_preguntas(sTrecur &recursos)
 {
-    // NEPTUNO
+    FILE *archivo = fopen("preguntas.txt", "r");
+    int total, correcta, i, j, k;
+    if (archivo)
+    {
 
-    // PREGUNTA 1
-    copiar("¿CUAL ES EL PLANETA MAS ALEJADO DEL SOL?",
-           recursos.preguntas[0][0].pregunta);
+        char pregunta[256];
+        char respuesta[100];
 
-    copiar("NEPTUNO", recursos.preguntas[0][0].respuestas[0]);
-    copiar("URANO", recursos.preguntas[0][0].respuestas[1]);
-    copiar("SATURNO", recursos.preguntas[0][0].respuestas[2]);
+        for (i = 0; i < 8; i++)
+        {
+            for (j = 0; j < 6; j++)
+            {
+                fgets(pregunta, sizeof(pregunta), archivo);
+                total = conteo_car(pregunta);
 
-    recursos.preguntas[0][0].respuesta_correcta = 0;
+                if (pregunta[total - 1] == '\n')
+                {
+                    pregunta[total - 1] = '\0';
+                }
+                copiar(pregunta, recursos.preguntas[i][j].pregunta);
 
-    // PREGUNTA 2
-    copiar("¿DE QUE COLOR SE OBSERVA PRINCIPALMENTE NEPTUNO?",
-           recursos.preguntas[0][1].pregunta);
+                for (k = 0; k < 3; k++)
+                {
+                    fgets(respuesta, sizeof(respuesta), archivo);
+                    total = conteo_car(respuesta);
 
-    copiar("ROJO", recursos.preguntas[0][1].respuestas[0]);
-    copiar("AZUL", recursos.preguntas[0][1].respuestas[1]);
-    copiar("AMARILLO", recursos.preguntas[0][1].respuestas[2]);
+                    if (respuesta[total - 1] == '\n')
+                    {
+                        respuesta[total - 1] = '\0';
+                    }
 
-    recursos.preguntas[0][1].respuesta_correcta = 1;
+                    copiar(respuesta, recursos.preguntas[i][j].respuestas[k]);
+                }
 
-    // PREGUNTA 3
-    copiar("¿QUE TIPO DE PLANETA ES NEPTUNO?",
-           recursos.preguntas[0][2].pregunta);
+                fscanf(archivo, "%d", &correcta);
+                recursos.preguntas[i][j].respuesta_correcta = correcta;
 
-    copiar("PLANETA ROCOSO", recursos.preguntas[0][2].respuestas[0]);
-    copiar("GIGANTE GASEOSO", recursos.preguntas[0][2].respuestas[1]);
-    copiar("GIGANTE HELADO", recursos.preguntas[0][2].respuestas[2]);
+                fgetc(archivo);
+            }
+        }
+    }
 
-    recursos.preguntas[0][2].respuesta_correcta = 2;
-
-    // PREGUNTA 4
-    copiar("¿CUANTO TARDA NEPTUNO EN DAR UNA VUELTA AL SOL?",
-           recursos.preguntas[0][3].pregunta);
-
-    copiar("165 AÑOS TERRESTRES", recursos.preguntas[0][3].respuestas[0]);
-    copiar("365 DIAS", recursos.preguntas[0][3].respuestas[1]);
-    copiar("12 AÑOS TERRESTRES", recursos.preguntas[0][3].respuestas[2]);
-
-    recursos.preguntas[0][3].respuesta_correcta = 0;
-
-    // PREGUNTA 5
-    copiar("¿CUAL ES LA LUNA MAS GRANDE DE NEPTUNO?",
-           recursos.preguntas[0][4].pregunta);
-
-    copiar("EUROPA", recursos.preguntas[0][4].respuestas[0]);
-    copiar("TITAN", recursos.preguntas[0][4].respuestas[1]);
-    copiar("TRITON", recursos.preguntas[0][4].respuestas[2]);
-
-    recursos.preguntas[0][4].respuesta_correcta = 2;
-
-    // PREGUNTA 6
-    copiar("¿EN QUE AÑO FUE DESCUBIERTO NEPTUNO?",
-           recursos.preguntas[0][5].pregunta);
-
-    copiar("1781", recursos.preguntas[0][5].respuestas[0]);
-    copiar("1846", recursos.preguntas[0][5].respuestas[1]);
-    copiar("1930", recursos.preguntas[0][5].respuestas[2]);
-
-    recursos.preguntas[0][5].respuesta_correcta = 1;
+    fclose(archivo);
 }
 
 void seleccionar_preguntas(sTrecur &recursos)
