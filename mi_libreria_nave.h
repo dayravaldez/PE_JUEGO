@@ -4,12 +4,23 @@
 #include "raylib.h"
 #include "mi_libreria_general.h"
 
+Texture2D frames_nave[4];
 void iniciar_nave(sTrecur &recursos, int ancho, int alto);
 void d_nave(sTrecur &recursos);
 void mover_nave(sTrecur &recursos, int ancho, int alto);
 
 void iniciar_nave(sTrecur &recursos, int ancho, int alto)
 {
+    frames_nave[0] = LoadTexture("imagenes/nave_frame1.png");
+    frames_nave[1] = LoadTexture("imagenes/nave_frame2.png");
+    frames_nave[2] = LoadTexture("imagenes/nave_frame3.png");
+    frames_nave[3] = LoadTexture("imagenes/nave_frame4.png");
+
+    for (int i = 0; i < 4; i++)
+    {
+        SetTextureFilter(frames_nave[i], TEXTURE_FILTER_POINT);
+    }
+
     recursos.nave.posicion.x = ancho * 0.15f;
     recursos.nave.posicion.y = alto / 2.0f;
 
@@ -24,13 +35,15 @@ void iniciar_nave(sTrecur &recursos, int ancho, int alto)
 
 void d_nave(sTrecur &recursos)
 {
+    int secuencia[6] = {0, 1, 2, 3, 2, 1};
+    int frame = secuencia[(int)(GetTime() * 10) % 6];
+
+    Texture2D img = frames_nave[frame];
+
     DrawTexturePro(
-        recursos.imagenes.nave,
-        {0, 0, (float)recursos.imagenes.nave.width, (float)recursos.imagenes.nave.height},
-        {recursos.nave.posicion.x,
-         recursos.nave.posicion.y,
-         150,
-         150},
+        img,
+        {0, 0, (float)img.width, (float)img.height},
+        {recursos.nave.posicion.x, recursos.nave.posicion.y, 150, 150},
         {0, 0},
         0,
         WHITE);

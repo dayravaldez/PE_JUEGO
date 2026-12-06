@@ -147,18 +147,14 @@ void cargar(sTrecur &recursos)
 
 void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 {
-    // ClearBackground(BLACK);
-    int an_tx;
-
     DrawTexturePro(recursos.imagenes.cielo, {0, 0, (float)recursos.imagenes.cielo.width, (float)recursos.imagenes.cielo.height}, {0, 0, (float)ancho, (float)alto}, {0, 0}, 0, WHITE);
     d_planetas(recursos);
     seleccionar_planeta(recursos, pantalla);
 
-    DrawText("COMENZAR",
-             recursos.areas.comenzar.x + (recursos.areas.comenzar.width - ancho_texto) / 2,
-             recursos.areas.comenzar.y + (recursos.areas.comenzar.height - tam_texto) / 2,
-             tam_texto,
-             YELLOW);
+    DrawTexturePro(recursos.imagenes.boton,
+                   {0, 0, (float)recursos.imagenes.boton.width, (float)recursos.imagenes.boton.height},
+                   recursos.areas.comenzar,
+                   {0, 0}, 0, WHITE);
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
@@ -166,10 +162,10 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
         if (CheckCollisionPointRec(mouse, recursos.areas.comenzar))
         {
-            // if (recursos.progreso.nivel_actual != 0)
-            //{
-            pantalla = juego;
-            //}
+            if (recursos.progreso.nivel_actual != -1)
+            {
+                pantalla = juego;
+            }
         }
     }
 }
