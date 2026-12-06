@@ -417,7 +417,7 @@ void iniciar_areas_menu(sTboton &areas, int ancho, int alto)
 {
     float y = alto * 0.50f;
 
-    areas.comenzar = {ancho / 2.0f - 100, alto - 150, 200, 60};
+    areas.comenzar = {ancho / 2.0f - 100, (float)(alto - 150), 200, 60};
 
     // Planetas en orden desde el Sol
     areas.planetas[0] = {{ancho * 0.19f, y - 15}, 25}; // Mercurio

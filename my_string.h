@@ -1,4 +1,4 @@
-// PROPIETARIO : 
+// PROPIETARIO :
 // my_string.h
 // FECHA. 24 DE NOVIEMBRE 2026
 // ULTIMA MODF: 15 DE NOVIEMBRE 2026
@@ -14,7 +14,7 @@ void cad_capital(char cad[]);
 int conteo_car(char cad[]);
 void invert_cad(char cad[], char new_cad[]);
 void cad_sin_esp(char cad[], char new_cad_sin_esp[40]);
-void copiar(char cad1[], char cad2[]);
+void copiar(const char cad1[], char cad2[]);
 int comparar(char cad1[], const char cad2[], int inicio);
 void copiar_3_cad(char cad_final[], char cad1[], char cad2[], char cad3[]);
 void copiar_indice(char cad1[], char cad2[], int indice);
@@ -139,7 +139,7 @@ void cad_sin_esp(char cad[], char new_cad_sin_esp[])
     new_cad_sin_esp[j] = '\0';
 }
 
-void copiar(char cad1[], char cad2[])
+void copiar(const char cad1[], char cad2[])
 {
     int i = 0;
 
