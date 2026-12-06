@@ -97,7 +97,7 @@ void dibujar(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
 void cargar(sTrecur &recursos)
 {
-    
+
     recursos.imagenes.cielo = LoadTexture("imagenes/fondo.png");
     recursos.imagenes.juego = LoadTexture("imagenes/fondo_juego.png");
 
@@ -116,8 +116,8 @@ void cargar(sTrecur &recursos)
     recursos.imagenes.ene_resis = LoadTexture("imagenes/ene_resis.png");
     recursos.imagenes.ene_roca = LoadTexture("imagenes/ene_roca.png");
     recursos.imagenes.nave = LoadTexture("imagenes/nave.png");
-    recursos.imagenes.boton = LoadTexture("imagenes/boton_comenzar.png"); //pao
-    SetTextureFilter(recursos.imagenes.boton, TEXTURE_FILTER_POINT); //pao
+    recursos.imagenes.boton = LoadTexture("imagenes/boton_comenzar.png"); // pao
+    SetTextureFilter(recursos.imagenes.boton, TEXTURE_FILTER_POINT);      // pao
 
     for (int i = 0; i < 8; i++)
     {
@@ -196,9 +196,14 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
     generar_enemigo(recursos, ancho, alto);
     mover_enemigos(recursos);
+
+    dis_pro_ene(recursos);
+    mover_proye_ene(recursos);
+
     detectar_colisiones(recursos);
 
     d_enemigos(recursos);
+    d_pro_ene(recursos);
     d_nave(recursos);
 
     actualizar_particulas();

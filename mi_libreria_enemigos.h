@@ -102,9 +102,14 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 
                 if (esp_dispo == 1)
                 {
+<<<<<<< HEAD
                     recursos.enemigos[i].posicion.x = ancho + 150;
                     recursos.enemigos[i].posicion.y = 50 + rand() % (alto - 160);
 
+=======
+                    recursos.enemigos[i].posicion.x = ancho;
+                    recursos.enemigos[i].posicion.y = pos_y;
+>>>>>>> ed9b42704edea9127f66317b5566b966e1cdb97f
                     recursos.enemigos[i].tipo = (tipo_enemigo)(rand() % 5);
 
                     switch (recursos.enemigos[i].tipo)
@@ -143,6 +148,7 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 
                         break;
                     }
+                    recursos.enemigos[i].temp_pro = 0;
 
                     recursos.enemigos[i].activo = true;
 
@@ -251,13 +257,13 @@ void detectar_colisiones(sTrecur &recursos)
             }
         }
 
-        for ( j = 0; j < 5; j++)
+        for (j = 0; j < 5; j++)
         {
             if (recursos.enemigos[i].pro_ene[j].activo == true)
             {
-                if (CheckCollisionRecs(recursos.enemigos[i].pro_ene[j].area_colision,recursos.nave.area_colision))
+                if (CheckCollisionRecs(recursos.enemigos[i].pro_ene[j].area_colision, recursos.nave.area_colision))
                 {
-                    Rectangle choque = GetCollisionRec(recursos.enemigos[i].pro_ene[j].area_colision,recursos.nave.area_colision);
+                    Rectangle choque = GetCollisionRec(recursos.enemigos[i].pro_ene[j].area_colision, recursos.nave.area_colision);
 
                     crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
 
@@ -467,17 +473,17 @@ void mover_proye_ene(sTrecur &recursos)
     {
         for (j = 0; j < 5; j++)
         {
-            if (recursos.enemigos[i].proyectiles[j].activo == true)
+            if (recursos.enemigos[i].pro_ene[j].activo == true)
             {
-                recursos.enemigos[i].proyectiles[j].posicion.x -= recursos.enemigos[i].proyectiles[j].velo * tiempo;
+                recursos.enemigos[i].pro_ene[j].posicion.x -= recursos.enemigos[i].pro_ene[j].velo * tiempo;
 
-                recursos.enemigos[i].proyectiles[j].area_colision.x = recursos.enemigos[i].proyectiles[j].posicion.x;
+                recursos.enemigos[i].pro_ene[j].area_colision.x = recursos.enemigos[i].pro_ene[j].posicion.x;
 
-                recursos.enemigos[i].proyectiles[j].area_colision.y = recursos.enemigos[i].proyectiles[j].posicion.y;
+                recursos.enemigos[i].pro_ene[j].area_colision.y = recursos.enemigos[i].pro_ene[j].posicion.y;
 
-                if (recursos.enemigos[i].proyectiles[j].posicion.x + recursos.enemigos[i].proyectiles[j].area_colision.width < 0)
+                if (recursos.enemigos[i].pro_ene[j].posicion.x + recursos.enemigos[i].pro_ene[j].area_colision.width < 0)
                 {
-                    recursos.enemigos[i].proyectiles[j].activo = false;
+                    recursos.enemigos[i].pro_ene[j].activo = false;
                 }
             }
         }
@@ -493,10 +499,10 @@ void d_pro_ene(sTrecur &recursos)
     {
         for (j = 0; j < 5; j++)
         {
-            if (recursos.enemigos[i].proyectiles[j].activo == true)
+            if (recursos.enemigos[i].pro_ene[j].activo == true)
             {
                 DrawRectangleRec(
-                    recursos.enemigos[i].proyectiles[j].area_colision, RED);
+                    recursos.enemigos[i].pro_ene[j].area_colision, RED);
             }
         }
     }
