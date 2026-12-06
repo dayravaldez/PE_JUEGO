@@ -34,14 +34,16 @@ void crear_explosion(float x, float y);
 void actualizar_particulas();
 void d_particulas();
 Vector2 obtener_temblor();
+void dis_pro_ene(sTrecur &recursos);
 
 void iniciar_enemigos(sTrecur &recursos)
 {
+    int i, j;
 
     recursos.temp_gene = 0;
     recursos.inter_gene = 1.0f;
 
-    for (int i = 0; i < MAX_ENEMIGOS; i++)
+    for (i = 0; i < MAX_ENEMIGOS; i++)
     {
         recursos.enemigos[i].posicion = {0, 0};
         recursos.enemigos[i].velo = 0;
@@ -51,6 +53,14 @@ void iniciar_enemigos(sTrecur &recursos)
         recursos.enemigos[i].area_colision = {0, 0, 0, 0};
         recursos.enemigos[i].temp_pro = 0;
         recursos.enemigos[i].iter_pro = 0;
+
+        for (j = 0; j < 5; j++)
+        {
+            recursos.enemigos[i].pro_ene[j].posicion = {0, 0};
+            recursos.enemigos[i].pro_ene[j].velo = 0;
+            recursos.enemigos[i].pro_ene[j].activo = false;
+            recursos.enemigos[i].pro_ene[j].area_colision = {0, 0, 0, 0};
+        }
     }
 }
 
@@ -381,4 +391,50 @@ void d_particulas()
     }
 }
 
+
+void dis_pro_ene(sTrecur &recursos)
+{
+    float tiempo = GetFrameTime();
+    int i, j;
+
+    for (i = 0; i < MAX_ENEMIGOS; i++)
+    {
+        if (recursos.enemigos[i].activo == true)
+        {
+            if (recursos.enemigos[i].iter_pro > 0)
+            {
+                recursos.enemigos[i].tmp_pro += tiempo;
+
+                if (recursos.enemigos[i].tmp_pro >= recursos.enemigos[i].iter_pro)
+                {
+                    for (j = 0; j < 5; j++)
+                    {
+                        if (recursos.enemigos[i].pro_ene[j].activo == false)
+                        {
+                            recursos.enemigos[i].pro_ene[j].posicion =
+                                {
+                                    recursos.enemigos[i].posicion.x,
+                                    recursos.enemigos[i].posicion.y + 75};
+
+                            recursos.enemigos[i].pro_ene[j].velo = 500;
+
+                            recursos.enemigos[i].pro_ene[j].area_colision =
+                                {
+                                    recursos.enemigos[i].pro_ene[j].posicion.x,
+                                    recursos.enemigos[i].pro_ene[j].posicion.y,
+                                    15,
+                                    15};
+
+                            recursos.enemigos[i].pro_ene[j].activo = true;
+
+                            recursos.enemigos[i].tmp_pro = 0;
+
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 #endif
