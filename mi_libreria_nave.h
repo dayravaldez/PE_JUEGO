@@ -92,14 +92,14 @@ void mover_nave(sTrecur &recursos, int ancho, int alto)
         recursos.nave.posicion.y += recursos.nave.velo * tiempo;
     }
 
-    if (recursos.nave.posicion.x < 0)
+     if (recursos.nave.posicion.x < 0)
     {
         recursos.nave.posicion.x = 0;
     }
 
-    if (recursos.nave.posicion.x + recursos.nave.area_colision.width > ancho)
+    if (recursos.nave.posicion.x + 150 > ancho)
     {
-        recursos.nave.posicion.x = ancho - recursos.nave.area_colision.width;
+        recursos.nave.posicion.x = ancho - 150;
     }
 
     if (recursos.nave.posicion.y < 0)
@@ -107,9 +107,9 @@ void mover_nave(sTrecur &recursos, int ancho, int alto)
         recursos.nave.posicion.y = 0;
     }
 
-    if (recursos.nave.posicion.y + recursos.nave.area_colision.height > alto)
+    if (recursos.nave.posicion.y + 150 > alto)
     {
-        recursos.nave.posicion.y = alto - recursos.nave.area_colision.height;
+        recursos.nave.posicion.y = alto - 150;
     }
 
     recursos.nave.area_colision.x = recursos.nave.posicion.x + 25;
