@@ -97,7 +97,7 @@ void dibujar(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
 void cargar(sTrecur &recursos)
 {
-    recursos.imagenes.sol = LoadTexture("imagenes/sol.png");
+    
     recursos.imagenes.cielo = LoadTexture("imagenes/fondo.png");
     recursos.imagenes.juego = LoadTexture("imagenes/fondo_juego.png");
 
@@ -116,6 +116,8 @@ void cargar(sTrecur &recursos)
     recursos.imagenes.ene_resis = LoadTexture("imagenes/ene_resis.png");
     recursos.imagenes.ene_roca = LoadTexture("imagenes/ene_roca.png");
     recursos.imagenes.nave = LoadTexture("imagenes/nave.png");
+    recursos.imagenes.boton = LoadTexture("imagenes/boton_comenzar.png"); //pao
+    SetTextureFilter(recursos.imagenes.boton, TEXTURE_FILTER_POINT); //pao
 
     for (int i = 0; i < 8; i++)
     {
@@ -151,17 +153,6 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
     DrawTexturePro(recursos.imagenes.cielo, {0, 0, (float)recursos.imagenes.cielo.width, (float)recursos.imagenes.cielo.height}, {0, 0, (float)ancho, (float)alto}, {0, 0}, 0, WHITE);
     d_planetas(recursos);
     seleccionar_planeta(recursos, pantalla);
-
-    char titulo[] = "A TRAVES DEL SISTEMA SOLAR";
-
-    an_tx = MeasureText(titulo, 40);
-
-    DrawText(titulo, (ancho - an_tx) / 2, 50, 40, WHITE);
-
-    int tam_texto = 30;
-    int ancho_texto = MeasureText("COMENZAR", tam_texto);
-    DrawRectangleRec(recursos.areas.comenzar, DARKBLUE);
-    DrawRectangleLinesEx(recursos.areas.comenzar, 2, WHITE);
 
     DrawText("COMENZAR",
              recursos.areas.comenzar.x + (recursos.areas.comenzar.width - ancho_texto) / 2,
@@ -414,9 +405,6 @@ void iniciar_areas_menu(sTboton &areas, int ancho, int alto)
 
     areas.comenzar = {ancho / 2.0f - 100, alto - 150, 200, 60};
 
-    // Sol
-    areas.sol = {{ancho * 0.08f, y}, 80};
-
     // Planetas en orden desde el Sol
     areas.planetas[0] = {{ancho * 0.19f, y - 15}, 25}; // Mercurio
     areas.planetas[1] = {{ancho * 0.28f, y + 10}, 38}; // Venus
@@ -430,17 +418,6 @@ void iniciar_areas_menu(sTboton &areas, int ancho, int alto)
 
 void d_planetas(sTrecur &recursos)
 {
-    // Dibujar el Sol
-    DrawTexturePro(recursos.imagenes.sol,
-                   {0, 0,
-                    (float)recursos.imagenes.sol.width,
-                    (float)recursos.imagenes.sol.height},
-                   {recursos.areas.sol.centro.x - recursos.areas.sol.radio,
-                    recursos.areas.sol.centro.y - recursos.areas.sol.radio,
-                    recursos.areas.sol.radio * 2,
-                    recursos.areas.sol.radio * 2},
-                   {0, 0}, 0, WHITE);
-
     // Dibujar los planetas
     for (int i = 0; i < 8; i++)
     {

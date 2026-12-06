@@ -47,6 +47,7 @@ typedef struct
     Texture2D ene_roca;
     Texture2D ene_resis;
     Texture2D nave;
+    Texture2D boton;
 
 } sTimagen;
 
