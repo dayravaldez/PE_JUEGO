@@ -229,8 +229,7 @@ void d_enemigos(sTrecur &recursos)
 
 void detectar_colisiones(sTrecur &recursos)
 {
-    int i, j;
-
+    int i, j, k;
     for (i = 0; i < MAX_ENEMIGOS; i++)
     {
         if (recursos.enemigos[i].activo == true)
@@ -266,6 +265,38 @@ void detectar_colisiones(sTrecur &recursos)
                     if (recursos.progreso.vidas > 0)
                     {
                         recursos.progreso.vidas--;
+                    }
+                }
+            }
+        }
+
+        for (k = 0; k < 5; k++)
+        {
+            if (recursos.enemigos[i].activo == true)
+            {
+                if (recursos.nave.pro_nave[k].activo == true)
+                {
+                    if (CheckCollisionRecs(
+                            recursos.nave.pro_nave[k].area_colision,
+                            recursos.enemigos[i].area_colision))
+                    {
+                        Rectangle choque = GetCollisionRec(
+                            recursos.nave.pro_nave[k].area_colision,
+                            recursos.enemigos[i].area_colision);
+
+                        crear_explosion(
+                            choque.x + choque.width / 2,
+                            choque.y + choque.height / 2);
+
+                        recursos.nave.pro_nave[k].activo = false;
+
+                        recursos.enemigos[i].resistencia--;
+
+                        if (recursos.enemigos[i].resistencia <= 0)
+                        {
+                            crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
+                            recursos.enemigos[i].activo = false;
+                        }
                     }
                 }
             }
@@ -435,7 +466,7 @@ void dis_pro_ene(sTrecur &recursos)
                                     recursos.enemigos[i].posicion.x,
                                     recursos.enemigos[i].posicion.y + 75};
 
-                            recursos.enemigos[i].pro_ene[j].velo = 500;
+                            recursos.enemigos[i].pro_ene[j].velo = 700;
 
                             recursos.enemigos[i].pro_ene[j].area_colision =
                                 {

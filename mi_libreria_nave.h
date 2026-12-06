@@ -8,6 +8,8 @@ Texture2D frames_nave[4];
 void iniciar_nave(sTrecur &recursos, int ancho, int alto);
 void d_nave(sTrecur &recursos);
 void mover_nave(sTrecur &recursos, int ancho, int alto);
+void dis_pro_nave(sTrecur &recursos);
+void move_pro_nave(sTrecur &recursos, int ancho);
 
 void iniciar_nave(sTrecur &recursos, int ancho, int alto)
 {
@@ -26,6 +28,17 @@ void iniciar_nave(sTrecur &recursos, int ancho, int alto)
 
     recursos.nave.velo = 400;
 
+    recursos.nave.temp_pro = 0;
+    recursos.nave.iter_pro = 0.5f;
+
+    for (int i = 0; i < 5; i++)
+    {
+        recursos.nave.pro_nave[i].activo = false;
+        recursos.nave.pro_nave[i].velo = 700;
+
+        recursos.nave.pro_nave[i].area_colision = {0, 0, 15, 15};
+    }
+
     recursos.nave.area_colision = {
         recursos.nave.posicion.x + 25,
         recursos.nave.posicion.y + 25,
@@ -36,17 +49,23 @@ void iniciar_nave(sTrecur &recursos, int ancho, int alto)
 void d_nave(sTrecur &recursos)
 {
     int secuencia[6] = {0, 1, 2, 3, 2, 1};
-    int frame = secuencia[(int)(GetTime() * 10) % 6];
+    int i, frame = secuencia[(int)(GetTime() * 10) % 6];
 
     Texture2D img = frames_nave[frame];
 
-    DrawTexturePro(
-        img,
-        {0, 0, (float)img.width, (float)img.height},
-        {recursos.nave.posicion.x, recursos.nave.posicion.y, 150, 150},
-        {0, 0},
-        0,
-        WHITE);
+    DrawTexturePro(img, {0, 0, (float)img.width, (float)img.height},
+                   {recursos.nave.posicion.x, recursos.nave.posicion.y, 150, 150},
+                   {0, 0}, 0, WHITE);
+
+    for (i = 0; i < 5; i++)
+    {
+        if (recursos.nave.pro_nave[i].activo == true)
+        {
+            DrawRectangleRec(
+                recursos.nave.pro_nave[i].area_colision,
+                YELLOW);
+        }
+    }
 }
 
 void mover_nave(sTrecur &recursos, int ancho, int alto)
@@ -95,6 +114,56 @@ void mover_nave(sTrecur &recursos, int ancho, int alto)
 
     recursos.nave.area_colision.x = recursos.nave.posicion.x + 25;
     recursos.nave.area_colision.y = recursos.nave.posicion.y + 25;
+}
+
+void dis_pro_nave(sTrecur &recursos)
+{
+    float tiempo = GetFrameTime();
+    int i;
+
+    recursos.nave.temp_pro += tiempo;
+
+    if (IsKeyPressed(KEY_SPACE))
+    {
+        if (recursos.nave.temp_pro >= recursos.nave.iter_pro)
+        {
+            for (i = 0; i < 5; i++)
+            {
+                if (recursos.nave.pro_nave[i].activo == false)
+                {
+                    recursos.nave.pro_nave[i].posicion = {recursos.nave.posicion.x + 150, recursos.nave.posicion.y + 65};
+
+                    recursos.nave.pro_nave[i].area_colision = {recursos.nave.pro_nave[i].posicion.x, recursos.nave.pro_nave[i].posicion.y, 15, 15};
+
+                    recursos.nave.pro_nave[i].activo = true;
+                    recursos.nave.temp_pro = 0;
+
+                    break;
+                }
+            }
+        }
+    }
+}
+
+void move_pro_nave(sTrecur &recursos, int ancho)
+{
+    float tiempo = GetFrameTime();
+    int i;
+
+    for (i = 0; i < 5; i++)
+    {
+        if (recursos.nave.pro_nave[i].activo == true)
+        {
+            recursos.nave.pro_nave[i].posicion.x += recursos.nave.pro_nave[i].velo * tiempo;
+
+            recursos.nave.pro_nave[i].area_colision.x = recursos.nave.pro_nave[i].posicion.x;
+
+            if (recursos.nave.pro_nave[i].posicion.x > ancho)
+            {
+                recursos.nave.pro_nave[i].activo = false;
+            }
+        }
+    }
 }
 
 #endif

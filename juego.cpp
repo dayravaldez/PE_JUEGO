@@ -193,6 +193,8 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
     d_escenario(recursos, ancho, alto);
 
     mover_nave(recursos, ancho, alto);
+    dis_pro_nave(recursos);
+    move_pro_nave(recursos, ancho);
 
     generar_enemigo(recursos, ancho, alto);
     mover_enemigos(recursos);

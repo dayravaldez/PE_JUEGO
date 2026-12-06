@@ -76,7 +76,7 @@ typedef struct
     Vector2 posicion;
     float velo;
     Rectangle area_colision;
-    sTproyectil pro_nave;
+    sTproyectil pro_nave[5];
     float temp_pro;
     float iter_pro;
 
