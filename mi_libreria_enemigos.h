@@ -90,7 +90,7 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 
                 if (esp_dispo == 1)
                 {
-                    recursos.enemigos[i].posicion.x = ancho;
+                    recursos.enemigos[i].posicion.x = ancho + 150;
                     recursos.enemigos[i].posicion.y = 50 + rand() % (alto - 160);
 
                     recursos.enemigos[i].tipo = (tipo_enemigo)(rand() % 5);
@@ -160,7 +160,7 @@ void mover_enemigos(sTrecur &recursos)
             recursos.enemigos[i].area_colision.x = recursos.enemigos[i].posicion.x + 15;
             recursos.enemigos[i].area_colision.y = recursos.enemigos[i].posicion.y + 15;
 
-            if (recursos.enemigos[i].posicion.x + recursos.enemigos[i].area_colision.width < 0)
+            if (if (recursos.enemigos[i].posicion.x + 120 < 0))
             {
                 recursos.enemigos[i].activo = false;
             }
