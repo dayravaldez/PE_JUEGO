@@ -1,14 +1,39 @@
 #ifndef ENEMIGOS_LIBRERIA_H
 #define ENEMIGOS_LIBRERIA_H
 
+#include <math.h>
+#include <stdlib.h>
 #include "raylib.h"
 #include "mi_libreria_general.h"
+
+#define MAX_PARTICULAS 150
+
+struct sTparticula
+{
+    Vector2 pos;
+    Vector2 vel;
+    float vida;
+    float vida_max;
+    float tam;
+    Color color;
+    bool activa;
+};
+
+sTparticula particulas[MAX_PARTICULAS];
+Vector2 onda_pos = {0, 0};
+float onda_t = 0;   // 0 = apagada, mayor a 0 = expandiendose
+float destello = 0; // brillo blanco de la pantalla
+float temblor = 0;  // tiempo que falta de temblor
 
 void iniciar_enemigos(sTrecur &recursos);
 void generar_enemigo(sTrecur &recursos, int ancho, int alto);
 void mover_enemigos(sTrecur &recursos);
 void d_enemigos(sTrecur &recursos);
 void detectar_colisiones(sTrecur &recursos);
+void crear_explosion(float x, float y);
+void actualizar_particulas();
+void d_particulas();
+Vector2 obtener_temblor();
 
 void iniciar_enemigos(sTrecur &recursos)
 {
@@ -200,6 +225,13 @@ void detectar_colisiones(sTrecur &recursos)
                     recursos.enemigos[i].area_colision,
                     recursos.nave.area_colision))
             {
+                // el choque se dibuja en el centro de la zona donde se tocan
+                Rectangle choque = GetCollisionRec(
+                    recursos.enemigos[i].area_colision,
+                    recursos.nave.area_colision);
+
+                crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
+
                 recursos.enemigos[i].activo = false;
 
                 if (recursos.progreso.vidas > 0)
@@ -208,6 +240,144 @@ void detectar_colisiones(sTrecur &recursos)
                 }
             }
         }
+    }
+}
+
+void crear_explosion(float x, float y)
+{
+    Color colores[4] = {
+        {248, 85, 28, 255},   // rojo
+        {251, 146, 20, 255},  // naranja
+        {255, 202, 2, 255},   // amarillo
+        {255, 248, 220, 255}  // crema
+    };
+
+    int creadas = 0;
+
+    for (int i = 0; i < MAX_PARTICULAS && creadas < 60; i++)
+    {
+        if (particulas[i].activa == false)
+        {
+            float angulo = GetRandomValue(0, 359) * DEG2RAD;
+            float rapidez = GetRandomValue(150, 500);
+
+            particulas[i].pos = {x, y};
+            particulas[i].vel = {cosf(angulo) * rapidez, sinf(angulo) * rapidez};
+            particulas[i].vida_max = GetRandomValue(40, 90) / 100.0f;
+            particulas[i].vida = particulas[i].vida_max;
+            particulas[i].tam = GetRandomValue(2, 5) * 4;
+            particulas[i].color = colores[GetRandomValue(0, 3)];
+            particulas[i].activa = true;
+
+            creadas++;
+        }
+    }
+
+    onda_pos = {x, y};
+    onda_t = 0.001f;
+    destello = 0.6f;
+    temblor = 0.35f;
+}
+
+void actualizar_particulas()
+{
+    float tiempo = GetFrameTime();
+
+    for (int i = 0; i < MAX_PARTICULAS; i++)
+    {
+        if (particulas[i].activa)
+        {
+            particulas[i].pos.x += particulas[i].vel.x * tiempo;
+            particulas[i].pos.y += particulas[i].vel.y * tiempo;
+
+            // se frenan poco a poco
+            particulas[i].vel.x *= (1.0f - 2.0f * tiempo);
+            particulas[i].vel.y *= (1.0f - 2.0f * tiempo);
+
+            particulas[i].vida -= tiempo;
+
+            if (particulas[i].vida <= 0)
+            {
+                particulas[i].activa = false;
+            }
+        }
+    }
+
+    if (onda_t > 0)
+    {
+        onda_t += tiempo;
+        if (onda_t > 0.4f)
+        {
+            onda_t = 0;
+        }
+    }
+
+    if (destello > 0)
+    {
+        destello -= tiempo * 2.5f;
+        if (destello < 0)
+        {
+            destello = 0;
+        }
+    }
+
+    if (temblor > 0)
+    {
+        temblor -= tiempo;
+        if (temblor < 0)
+        {
+            temblor = 0;
+        }
+    }
+}
+
+// Devuelve cuanto se mueve la pantalla en este momento (0,0 si no hay temblor)
+Vector2 obtener_temblor()
+{
+    Vector2 mov = {0, 0};
+
+    if (temblor > 0)
+    {
+        // la fuerza baja poco a poco hasta que termina el temblor
+        float fuerza = 10.0f * (temblor / 0.35f);
+
+        mov.x = (float)GetRandomValue(-100, 100) / 100.0f * fuerza;
+        mov.y = (float)GetRandomValue(-100, 100) / 100.0f * fuerza;
+    }
+
+    return mov;
+}
+
+void d_particulas()
+{
+    // anillo de onda expansiva
+    if (onda_t > 0)
+    {
+        float avance = onda_t / 0.4f;
+        DrawCircleLines(onda_pos.x, onda_pos.y, 20 + avance * 130, Fade(WHITE, 1.0f - avance));
+        DrawCircleLines(onda_pos.x, onda_pos.y, 14 + avance * 100, Fade({255, 202, 2, 255}, 1.0f - avance));
+    }
+
+    // cuadritos de la explosion
+    for (int i = 0; i < MAX_PARTICULAS; i++)
+    {
+        if (particulas[i].activa)
+        {
+            float vida = particulas[i].vida / particulas[i].vida_max;
+            int lado = (int)(particulas[i].tam * (0.4f + 0.6f * vida));
+
+            // se ajusta a una cuadricula de 4 px para que se vea pixelado
+            int px = ((int)particulas[i].pos.x / 4) * 4;
+            int py = ((int)particulas[i].pos.y / 4) * 4;
+
+            DrawRectangle(px, py, lado, lado, Fade(particulas[i].color, vida));
+        }
+    }
+
+    // destello blanco (un poco mas grande que la pantalla para que el temblor no deje bordes)
+    if (destello > 0)
+    {
+        DrawRectangle(-20, -20, GetScreenWidth() + 40, GetScreenHeight() + 40, Fade(WHITE, destello * 0.5f));
     }
 }
 

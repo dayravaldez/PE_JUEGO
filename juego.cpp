@@ -111,7 +111,7 @@ void cargar(sTrecur &recursos)
     recursos.imagenes.planetas[7] = LoadTexture("imagenes/neptuno.png");
 
     recursos.imagenes.ene_basico = LoadTexture("imagenes/ene_basico.png");
-    recursos.imagenes.ene_franco = LoadTexture("imagenes/ene_franco.png");
+    recursos.imagenes.ene_franco = LoadTexture("imagenes/ene_perseguidor.png");
     recursos.imagenes.ene_rapido = LoadTexture("imagenes/ene_rapido.png");
     recursos.imagenes.ene_resis = LoadTexture("imagenes/ene_resis.png");
     recursos.imagenes.ene_roca = LoadTexture("imagenes/ene_roca.png");
@@ -183,6 +183,12 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
             (char *)"VENUS",
             (char *)"MERCURIO"};
 
+    Camera2D camara = {0};
+    camara.zoom = 1.0f;
+    camara.offset = obtener_temblor();
+
+    BeginMode2D(camara);
+
     mover_escenario(recursos);
     d_escenario(recursos, ancho, alto);
 
@@ -194,6 +200,11 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
     d_enemigos(recursos);
     d_nave(recursos);
+
+    actualizar_particulas();
+    d_particulas();
+
+    EndMode2D();
 
     DrawText(
         TextFormat("TIEMPO: %02d", (int)recursos.progreso.temp_rest),
