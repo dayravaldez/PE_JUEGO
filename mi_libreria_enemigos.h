@@ -148,7 +148,7 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 
                     recursos.enemigos[i].activo = true;
 
-                    recursos.enemigos[i].area_colision = {recursos.enemigos[i].posicion.x + 15, recursos.enemigos[i].posicion.y + 15,60,60};
+                    recursos.enemigos[i].area_colision = {recursos.enemigos[i].posicion.x + 15, recursos.enemigos[i].posicion.y + 15, 60, 60};
 
                     break;
                 }
@@ -212,8 +212,7 @@ void d_enemigos(sTrecur &recursos)
                 continue;
             }
 
-            DrawTexturePro(imagen,{0, 0, (float)imagen.width, (float)imagen.height},{recursos.enemigos[i].posicion.x, recursos.enemigos[i].posicion.y,
-                 120, 120}, {0, 0}, 0, WHITE);
+            DrawTexturePro(imagen, {0, 0, (float)imagen.width, (float)imagen.height}, {recursos.enemigos[i].posicion.x, recursos.enemigos[i].posicion.y, 120, 120}, {0, 0}, 0, WHITE);
         }
     }
 }
@@ -276,12 +275,12 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
                         recursos.nave.pro_nave[k].activo = false;
 
                         recursos.enemigos[i].resistencia--;
-                        recursos.progreso.puntuacion += 10;
 
                         if (recursos.enemigos[i].resistencia <= 0)
                         {
                             crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
                             recursos.enemigos[i].activo = false;
+                            recursos.progreso.puntuacion += 10;
                         }
                     }
                 }
