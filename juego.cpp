@@ -36,6 +36,8 @@ int main()
     sTrecur recursos;
 
     InitWindow(ancho, alto, "A TRAVES DEL SISTEMA SOLAR");
+    InitAudioDevice();
+
     SetTargetFPS(60);
 
     ancho = GetScreenWidth();
@@ -58,7 +60,7 @@ int main()
     {
         dibujar(pantalla, ancho, alto, recursos);
     }
-
+    CloseAudioDevice();
     CloseWindow();
 
     return 0;
@@ -169,6 +171,7 @@ void cargar(sTrecur &recursos)
     {
         recursos.respuestas_desafio[i].activo = 0;
     }
+    recursos.audio_cargado = 0;
 }
 
 void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
@@ -327,7 +330,6 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
             return;
         }
 
-        
         // COMPROBAR SI SE COMPLETO EL ULTIMO PLANETA
         if (recursos.progreso.nivel_actual == 7)
         {

@@ -18,6 +18,7 @@ void copiar(const char cad1[], char cad2[]);
 int comparar(char cad1[], const char cad2[], int inicio);
 void copiar_3_cad(char cad_final[], char cad1[], char cad2[], char cad3[]);
 void copiar_indice(char cad1[], char cad2[], int indice);
+void concatenar(const char cadena1[], char cadena2[], char resultado[]);
 
 //  *** DESARROLLO DE LAS FUNCIONES  ******
 
@@ -183,4 +184,24 @@ int comparar(char cad1[], const char cad2[], int inicio)
     }
 
     return 0;
+}
+
+void concatenar(const char cadena1[], char cadena2[], char resultado[])
+{
+    int i = 0, j = 0;
+
+    while (cadena1[i] != '\0')
+    {
+        resultado[i] = cadena1[i];
+        i++;
+    }
+
+    while (cadena2[j] != '\0')
+    {
+        resultado[i] = cadena2[j];
+        i++;
+        j++;
+    }
+
+    resultado[i] = '\0';
 }

@@ -9,6 +9,12 @@
 
 #include "my_string.h"
 
+typedef struct
+{
+    int id_pregunta;
+    char nombre_audio[50];
+} sTaudio;
+
 void cargar_preguntas(sTrecur &recursos);
 void seleccionar_preguntas(sTrecur &recursos);
 sTpregunta obtener_pregunta(sTrecur &recursos, int numero);
@@ -21,6 +27,9 @@ void d_desafio(sTrecur &recursos, pantalla_juego &pantalla, int ancho, int alto)
 void generar_respuestas_desafio(sTrecur &recursos);
 void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla);
 void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto);
+int obtener_id_pregunta(sTrecur &recursos, int numero);
+int obtener_nombre_audio(int id, char nombre_audio[]);
+void cargar_audio_pregunta(sTrecur &recursos, int id);
 
 void cargar_preguntas(sTrecur &recursos)
 {
@@ -139,9 +148,17 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
 
 void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
 {
-    sTpregunta pregunta = obtener_pregunta(
-        recursos,
-        recursos.progreso.preguntas_completadas);
+    if (recursos.audio_cargado == 1)
+    {
+        UnloadSound(recursos.audio_pregunta);
+        recursos.audio_cargado = 0;
+    }
+
+    sTpregunta pregunta = obtener_pregunta(recursos, recursos.progreso.preguntas_completadas);
+
+    int id = obtener_id_pregunta(recursos, recursos.progreso.preguntas_completadas);
+
+    cargar_audio_pregunta(recursos, id);
 
     int ancho_maximo = 0, ancho_rectangulo, ancho_texto, i;
 
@@ -188,7 +205,7 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
     {
         if (recursos.progreso.temp_espera_pregunta <= 0)
         {
-            sTpregunta pregunta = obtener_pregunta( recursos,recursos.progreso.preguntas_completadas);
+            sTpregunta pregunta = obtener_pregunta(recursos, recursos.progreso.preguntas_completadas);
 
             for (int i = 0; i < 3; i++)
             {
@@ -196,14 +213,14 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
                 {
                     recursos.respuestas_pregunta[i].posicion.x -= recursos.respuestas_pregunta[i].velo * tiempo;
 
-                    recursos.respuestas_pregunta[i].area_colision.x =  recursos.respuestas_pregunta[i].posicion.x;
+                    recursos.respuestas_pregunta[i].area_colision.x = recursos.respuestas_pregunta[i].posicion.x;
 
                     if (recursos.respuestas_pregunta[i].area_colision.x + recursos.respuestas_pregunta[i].area_colision.width < 0)
                     {
                         recursos.respuestas_pregunta[i].activo = 0;
                         respuesta_salio = 1;
                     }
-                    
+
                     if (recursos.respuestas_pregunta[i].activo == 1)
                     {
                         if (CheckCollisionRecs(recursos.nave.area_colision, recursos.respuestas_pregunta[i].area_colision))
@@ -455,4 +472,59 @@ void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto)
     }
 }
 
+int obtener_id_pregunta(sTrecur &recursos, int numero)
+{
+    int nivel = recursos.progreso.nivel_actual + 1;
+
+    int indice = recursos.progreso.preguntas_seleccionadas[numero] + 1;
+
+    return (nivel * 10) + indice;
+}
+
+int obtener_nombre_audio(int id, char nombre_audio[])
+{
+    FILE *arch;
+    arch = fopen("audios.dat", "rb");
+    int encontrado = 0;
+
+    if (arch)
+    {
+        sTaudio audio;
+
+        while (fread(&audio, sizeof(sTaudio), 1, arch) == 1)
+        {
+            if (audio.id_pregunta == id)
+            {
+                copiar(audio.nombre_audio, nombre_audio);
+                encontrado = 1;
+                break;
+            }
+        }
+
+        fclose(arch);
+    }
+
+    return encontrado;
+}
+
+void cargar_audio_pregunta(sTrecur &recursos, int id)
+{
+    char nombre_audio[50];
+    char ruta_completa[100];
+
+    if (obtener_nombre_audio(id, nombre_audio))
+    {
+        concatenar("sonido/", nombre_audio, ruta_completa);
+        recursos.audio_pregunta = LoadSound(ruta_completa);
+
+        if (IsSoundValid(recursos.audio_pregunta))
+        {
+            recursos.audio_cargado = 1;
+            PlaySound(recursos.audio_pregunta);
+        }
+    }
+}
+
 #endif
+
+// falta la liberacion del audio de la pregunta !!!!

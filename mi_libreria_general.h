@@ -179,6 +179,8 @@ typedef struct
     sTpregu_planeta pregu_planet;
     sTrespuesta_planeta respuestas_desafio[3];
     float dificultad_nivel;
+    Sound audio_pregunta;
+    int audio_cargado;
 
 } sTrecur;
 

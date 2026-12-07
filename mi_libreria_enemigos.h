@@ -148,7 +148,7 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 
                     recursos.enemigos[i].activo = true;
 
-                    recursos.enemigos[i].area_colision = {recursos.enemigos[i].posicion.x + 15, recursos.enemigos[i].posicion.y + 15, 60, 60};
+                    recursos.enemigos[i].area_colision = {recursos.enemigos[i].posicion.x + 15, recursos.enemigos[i].posicion.y + 15, 80, 80};
 
                     break;
                 }
