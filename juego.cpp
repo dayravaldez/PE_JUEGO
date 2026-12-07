@@ -329,7 +329,7 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
 int d_boton_menu(Texture2D imagenes[2], int ancho, int y)
 {
-    float escala = 1.5f;
+    float escala = 1.0f;
     int encima = 0;
 
     Rectangle area = {
