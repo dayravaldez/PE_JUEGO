@@ -77,21 +77,11 @@ void d_escenario(sTrecur &recursos, int ancho, int alto)
         desplazamiento -= ancho;
     }
 
-    DrawTexturePro(
-        recursos.escenario.fondo,
-        {0, 0, (float)recursos.escenario.fondo.width, (float)recursos.escenario.fondo.height},
-        {-desplazamiento, 0, (float)ancho, (float)alto},
-        {0, 0},
-        0,
-        WHITE);
+    DrawTexturePro( recursos.escenario.fondo,  {0, 0, (float)recursos.escenario.fondo.width, (float)recursos.escenario.fondo.height}, {-desplazamiento, 0, (float)ancho, (float)alto},
+        {0, 0}, 0,WHITE);
 
-    DrawTexturePro(
-        recursos.escenario.fondo,
-        {0, 0, (float)recursos.escenario.fondo.width, (float)recursos.escenario.fondo.height},
-        {ancho - desplazamiento, 0, (float)ancho, (float)alto},
-        {0, 0},
-        0,
-        WHITE);
+    DrawTexturePro( recursos.escenario.fondo, {0, 0, (float)recursos.escenario.fondo.width, (float)recursos.escenario.fondo.height},{ancho - desplazamiento, 0, (float)ancho, (float)alto},
+        {0, 0}, 0, WHITE);
 }
 
 #endif

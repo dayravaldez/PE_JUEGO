@@ -181,54 +181,86 @@ void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
 
 void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
 {
+    int listo = 0, terminadas = 0, respuesta_salio = 0;
     float tiempo = GetFrameTime();
 
     if (recursos.progreso.preguntas_completadas < 3)
     {
-        sTpregunta pregunta = obtener_pregunta(
-            recursos,
-            recursos.progreso.preguntas_completadas);
-
-        for (int i = 0; i < 3; i++)
+        if (recursos.progreso.temp_espera_pregunta <= 0)
         {
-            if (recursos.respuestas_pregunta[i].activo == 1)
+            sTpregunta pregunta = obtener_pregunta( recursos,recursos.progreso.preguntas_completadas);
+
+            for (int i = 0; i < 3; i++)
             {
-                recursos.respuestas_pregunta[i].posicion.x -=
-                    recursos.respuestas_pregunta[i].velo * tiempo;
-
-                recursos.respuestas_pregunta[i].area_colision.x =
-                    recursos.respuestas_pregunta[i].posicion.x;
-
-                if (CheckCollisionRecs(
-                        recursos.nave.area_colision,
-                        recursos.respuestas_pregunta[i].area_colision))
+                if (recursos.respuestas_pregunta[i].activo == 1)
                 {
-                    if (i == pregunta.respuesta_correcta)
+                    recursos.respuestas_pregunta[i].posicion.x -= recursos.respuestas_pregunta[i].velo * tiempo;
+
+                    recursos.respuestas_pregunta[i].area_colision.x =  recursos.respuestas_pregunta[i].posicion.x;
+
+                    if (recursos.respuestas_pregunta[i].area_colision.x + recursos.respuestas_pregunta[i].area_colision.width < 0)
                     {
-                        recursos.progreso.puntuacion += 10;
-                        recursos.progreso.preguntas_correctas++;
+                        recursos.respuestas_pregunta[i].activo = 0;
+                        respuesta_salio = 1;
                     }
-                    else
+                    
+                    if (recursos.respuestas_pregunta[i].activo == 1)
+                    {
+                        if (CheckCollisionRecs(recursos.nave.area_colision, recursos.respuestas_pregunta[i].area_colision))
+                        {
+
+                            listo = 1;
+
+                            if (i == pregunta.respuesta_correcta)
+                            {
+                                recursos.progreso.puntuacion += 10;
+                                recursos.progreso.preguntas_correctas++;
+                            }
+                            else
+                            {
+                                recursos.progreso.puntuacion -= 10;
+                                recursos.progreso.vidas--;
+                            }
+
+                            for (int j = 0; j < 3; j++)
+                            {
+                                recursos.respuestas_pregunta[j].activo = 0;
+                            }
+
+                            recursos.progreso.preguntas_completadas++;
+                            recursos.progreso.temp_espera_pregunta = 10.0;
+
+                            if (recursos.progreso.vidas <= 0)
+                            {
+                                pantalla = gameover;
+                                return;
+                            }
+
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // VERIFICAR SI LAS TRES RESPUESTAS SALIERON DE LA PANTALLA
+            for (int i = 0; i < 3; i++)
+            {
+                if (recursos.respuestas_pregunta[i].activo == 0)
+                {
+                    terminadas++;
+                }
+            }
+
+            if (terminadas == 3)
+            {
+                if (listo == 0)
+                {
+                    if (respuesta_salio == 1)
                     {
                         recursos.progreso.puntuacion -= 10;
-                        recursos.progreso.vidas--;
+                        recursos.progreso.preguntas_completadas++;
+                        recursos.progreso.temp_espera_pregunta = 10.0;
                     }
-
-                    for (int j = 0; j < 3; j++)
-                    {
-                        recursos.respuestas_pregunta[j].activo = 0;
-                    }
-
-                    recursos.progreso.preguntas_completadas++;
-                    recursos.progreso.temp_espera_pregunta = 10.0;
-
-                    if (recursos.progreso.vidas <= 0)
-                    {
-                        pantalla = gameover;
-                        return;
-                    }
-
-                    break;
                 }
             }
         }

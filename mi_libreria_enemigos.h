@@ -125,14 +125,14 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 
                     case ene_roca:
                         recursos.enemigos[i].velo = 250 * recursos.dificultad_nivel;
-                        recursos.enemigos[i].resistencia = 3;
+                        recursos.enemigos[i].resistencia = 2;
                         recursos.enemigos[i].iter_pro = 0.0;
 
                         break;
 
                     case ene_resis:
                         recursos.enemigos[i].velo = 420 * recursos.dificultad_nivel;
-                        recursos.enemigos[i].resistencia = 4;
+                        recursos.enemigos[i].resistencia = 3;
                         recursos.enemigos[i].iter_pro = 2.0;
 
                         break;
@@ -148,11 +148,7 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 
                     recursos.enemigos[i].activo = true;
 
-                    recursos.enemigos[i].area_colision = {
-                        recursos.enemigos[i].posicion.x + 15,
-                        recursos.enemigos[i].posicion.y + 15,
-                        60,
-                        60};
+                    recursos.enemigos[i].area_colision = {recursos.enemigos[i].posicion.x + 15, recursos.enemigos[i].posicion.y + 15,60,60};
 
                     break;
                 }
@@ -216,15 +212,8 @@ void d_enemigos(sTrecur &recursos)
                 continue;
             }
 
-            DrawTexturePro(
-                imagen,
-                {0, 0, (float)imagen.width, (float)imagen.height},
-                {recursos.enemigos[i].posicion.x,
-                 recursos.enemigos[i].posicion.y,
-                 120,
-                 120},
-                {0, 0},
-                0, WHITE);
+            DrawTexturePro(imagen,{0, 0, (float)imagen.width, (float)imagen.height},{recursos.enemigos[i].posicion.x, recursos.enemigos[i].posicion.y,
+                 120, 120}, {0, 0}, 0, WHITE);
         }
     }
 }
@@ -278,21 +267,16 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
             {
                 if (recursos.nave.pro_nave[k].activo == true)
                 {
-                    if (CheckCollisionRecs(
-                            recursos.nave.pro_nave[k].area_colision,
-                            recursos.enemigos[i].area_colision))
+                    if (CheckCollisionRecs(recursos.nave.pro_nave[k].area_colision, recursos.enemigos[i].area_colision))
                     {
-                        Rectangle choque = GetCollisionRec(
-                            recursos.nave.pro_nave[k].area_colision,
-                            recursos.enemigos[i].area_colision);
+                        Rectangle choque = GetCollisionRec(recursos.nave.pro_nave[k].area_colision, recursos.enemigos[i].area_colision);
 
-                        crear_explosion(
-                            choque.x + choque.width / 2,
-                            choque.y + choque.height / 2);
+                        crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
 
                         recursos.nave.pro_nave[k].activo = false;
 
                         recursos.enemigos[i].resistencia--;
+                        recursos.progreso.puntuacion += 10;
 
                         if (recursos.enemigos[i].resistencia <= 0)
                         {

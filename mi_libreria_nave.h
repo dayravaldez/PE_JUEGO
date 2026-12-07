@@ -53,17 +53,13 @@ void d_nave(sTrecur &recursos)
 
     Texture2D img = frames_nave[frame];
 
-    DrawTexturePro(img, {0, 0, (float)img.width, (float)img.height},
-                   {recursos.nave.posicion.x, recursos.nave.posicion.y, 150, 150},
-                   {0, 0}, 0, WHITE);
+    DrawTexturePro(img, {0, 0, (float)img.width, (float)img.height},{recursos.nave.posicion.x, recursos.nave.posicion.y, 150, 150}, {0, 0}, 0, WHITE);
 
     for (i = 0; i < 5; i++)
     {
         if (recursos.nave.pro_nave[i].activo == true)
         {
-            DrawRectangleRec(
-                recursos.nave.pro_nave[i].area_colision,
-                YELLOW);
+            DrawRectangleRec(recursos.nave.pro_nave[i].area_colision,YELLOW);
         }
     }
 }
