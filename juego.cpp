@@ -319,6 +319,15 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
     // INICIAR EL DESAFIO DESPUES DE LAS TRES PREGUNTAS
     if (recursos.progreso.preguntas_completadas == 3)
     {
+
+        // COMPROBAR SI RESPONDIO CORRECTAMENTE AL MENOS DOS PREGUNTAS
+        if (recursos.progreso.preguntas_correctas < 2)
+        {
+            pantalla = gameover;
+            return;
+        }
+
+        
         // COMPROBAR SI SE COMPLETO EL ULTIMO PLANETA
         if (recursos.progreso.nivel_actual == 7)
         {
@@ -467,16 +476,16 @@ void d_planetas(sTrecur &recursos)
         }
 
         Texture2D img = recursos.planteas.desblo[i] ? recursos.imagenes.planetas[i]
-                                            : recursos.imagenes.planetas_gris[i];
+                                                    : recursos.imagenes.planetas_gris[i];
 
         DrawTexturePro(img,
-                    {0, 0, (float)img.width, (float)img.height},
-                    {recursos.areas.planetas[i].centro.x - recursos.areas.planetas[i].radio,
+                       {0, 0, (float)img.width, (float)img.height},
+                       {recursos.areas.planetas[i].centro.x - recursos.areas.planetas[i].radio,
                         recursos.areas.planetas[i].centro.y - recursos.areas.planetas[i].radio,
                         recursos.areas.planetas[i].radio * 2,
                         recursos.areas.planetas[i].radio * 2},
-                    {0, 0}, 0, WHITE);
-            }
+                       {0, 0}, 0, WHITE);
+    }
 }
 
 void d_vidas(sTrecur &recursos, int x, int y)
