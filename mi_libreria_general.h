@@ -53,6 +53,8 @@ typedef struct
     Texture2D fondo_gameover;
     Texture2D boton_victoria[2];
     Texture2D boton_gameover[2];
+    Texture2D vida_llena;
+    Texture2D vida_vacia;
 
 } sTimagen;
 
@@ -97,6 +99,7 @@ typedef struct
     int preguntas_completadas;
     int preguntas_seleccionadas[3];
     float temp_espera_pregunta;
+    float temp_gameover;
     int preguntas_correctas;
 
 } sTprogreso;
