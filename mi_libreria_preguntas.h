@@ -14,13 +14,13 @@ void seleccionar_preguntas(sTrecur &recursos);
 sTpregunta obtener_pregunta(sTrecur &recursos, int numero);
 void d_pregunta(sTrecur &recursos, int ancho, int alto);
 void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto);
-void actualizar_respuestas_pregunta(sTrecur &recursos);
+void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla);
 void reiniciar_pregunta(sTrecur &recursos, int ancho, int alto);
 
 void d_desafio(sTrecur &recursos, pantalla_juego &pantalla, int ancho, int alto);
 void generar_respuestas_desafio(sTrecur &recursos);
 void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla);
-
+void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto);
 
 void cargar_preguntas(sTrecur &recursos)
 {
@@ -179,7 +179,7 @@ void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
     }
 }
 
-void actualizar_respuestas_pregunta(sTrecur &recursos)
+void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
 {
     float tiempo = GetFrameTime();
 
@@ -206,6 +206,7 @@ void actualizar_respuestas_pregunta(sTrecur &recursos)
                     if (i == pregunta.respuesta_correcta)
                     {
                         recursos.progreso.puntuacion += 10;
+                        recursos.progreso.preguntas_correctas++;
                     }
                     else
                     {
@@ -220,6 +221,12 @@ void actualizar_respuestas_pregunta(sTrecur &recursos)
 
                     recursos.progreso.preguntas_completadas++;
                     recursos.progreso.temp_espera_pregunta = 10.0;
+
+                    if (recursos.progreso.vidas <= 0)
+                    {
+                        pantalla = gameover;
+                        return;
+                    }
 
                     break;
                 }
@@ -278,16 +285,12 @@ void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla)
     {
         if (recursos.respuestas_desafio[i].activo == 1)
         {
-            recursos.respuestas_desafio[i].posicion.x -=
-                recursos.respuestas_desafio[i].velo * tiempo;
+            recursos.respuestas_desafio[i].posicion.x -= recursos.respuestas_desafio[i].velo * tiempo;
 
-            recursos.respuestas_desafio[i].area_colision.x =
-                recursos.respuestas_desafio[i].posicion.x;
+            recursos.respuestas_desafio[i].area_colision.x = recursos.respuestas_desafio[i].posicion.x;
 
             // COMPROBAR COLISION CON LA NAVE
-            if (CheckCollisionRecs(
-                    recursos.nave.area_colision,
-                    recursos.respuestas_desafio[i].area_colision))
+            if (CheckCollisionRecs(recursos.nave.area_colision, recursos.respuestas_desafio[i].area_colision))
             {
                 // DESACTIVAR LAS TRES RESPUESTAS
                 for (j = 0; j < 3; j++)
@@ -298,11 +301,25 @@ void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla)
                 // COMPROBAR SI EL PLANETA ES CORRECTO
                 if (i == recursos.pregu_planet.respuesta_correcta)
                 {
-                    sig = recursos.progreso.nivel_actual + 1;
+                    if (recursos.progreso.vidas > 0)
+                    {
+                        if (recursos.progreso.preguntas_correctas >= 2)
+                        {
+                            sig = recursos.progreso.nivel_actual + 1;
 
-                    recursos.planteas.desblo[7 - sig] = true;
+                            recursos.planteas.desblo[7 - sig] = true;
 
-                    recursos.progreso.nivel_actual = sig;
+                            recursos.progreso.nivel_actual = sig;
+                        }
+                        else
+                        {
+                            pantalla = gameover;
+                        }
+                    }
+                    else
+                    {
+                        pantalla = gameover;
+                    }
                 }
                 else
                 {
@@ -312,10 +329,7 @@ void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla)
                 return;
             }
 
-            // COMPROBAR SI LA RESPUESTA SALIO DE LA PANTALLA
-            if (recursos.respuestas_desafio[i].area_colision.x +
-                    recursos.respuestas_desafio[i].area_colision.width <
-                0)
+            if (recursos.respuestas_desafio[i].area_colision.x + recursos.respuestas_desafio[i].area_colision.width < 0)
             {
                 pantalla = gameover;
 

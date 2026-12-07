@@ -96,6 +96,7 @@ typedef struct
     int preguntas_completadas;
     int preguntas_seleccionadas[3];
     float temp_espera_pregunta;
+    int preguntas_correctas;
 
 } sTprogreso;
 
@@ -173,6 +174,7 @@ typedef struct
 
     sTpregu_planeta pregu_planet;
     sTrespuesta_planeta respuestas_desafio[3];
+    float dificultad_nivel;
 
 } sTrecur;
 

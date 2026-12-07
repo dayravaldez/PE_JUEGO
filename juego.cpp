@@ -121,7 +121,7 @@ void cargar(sTrecur &recursos)
     recursos.imagenes.ene_resis = LoadTexture("imagenes/ene_resis.png");
     recursos.imagenes.ene_roca = LoadTexture("imagenes/ene_roca.png");
 
-    recursos.imagenes.boton = LoadTexture("imagenes/boton_comenzar.png"); 
+    recursos.imagenes.boton = LoadTexture("imagenes/boton_comenzar.png");
     recursos.imagenes.boton_victoria[0] = LoadTexture("imagenes/boton_victoria.png");
     recursos.imagenes.boton_victoria[1] = LoadTexture("imagenes/boton_victoria_sel.png");
     recursos.imagenes.boton_gameover[0] = LoadTexture("imagenes/boton_gameover.png");
@@ -140,6 +140,8 @@ void cargar(sTrecur &recursos)
     recursos.progreso.temp_rest = 60.0;
     recursos.progreso.preguntas_completadas = 0;
     recursos.progreso.temp_espera_pregunta = 10.0;
+    recursos.progreso.preguntas_correctas = 0;
+    recursos.dificultad_nivel = 1.0;
 
     copiar("NEPTUNO", recursos.nombres_planetas[0]);
     copiar("URANO", recursos.nombres_planetas[1]);
@@ -150,6 +152,11 @@ void cargar(sTrecur &recursos)
     copiar("VENUS", recursos.nombres_planetas[6]);
     copiar("MERCURIO", recursos.nombres_planetas[7]);
     copiar("¿QUE PLANETA SIGUE?", recursos.pregu_planet.pregunta);
+
+    for (int i = 0; i < 3; i++)
+    {
+        recursos.respuestas_desafio[i].activo = 0;
+    }
 }
 
 void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
@@ -179,16 +186,6 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
 void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 {
-    char *nombres[8] =
-        {
-            (char *)"NEPTUNO",
-            (char *)"URANO",
-            (char *)"SATURNO",
-            (char *)"JUPITER",
-            (char *)"MARTE",
-            (char *)"TIERRA",
-            (char *)"VENUS",
-            (char *)"MERCURIO"};
 
     Camera2D camara = {0};
     camara.zoom = 1.0f;
@@ -209,7 +206,7 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
     dis_pro_ene(recursos);
     mover_proye_ene(recursos);
 
-    detectar_colisiones(recursos);
+    detectar_colisiones(recursos, pantalla);
 
     d_enemigos(recursos);
     d_pro_ene(recursos);
@@ -235,7 +232,7 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
         YELLOW);
 
     const char *texto_nivel = TextFormat("NIVEL: %d", recursos.progreso.nivel_actual + 1);
-    const char *texto_planeta = nombres[recursos.progreso.nivel_actual];
+    const char *texto_planeta = recursos.nombres_planetas[recursos.progreso.nivel_actual];
 
     DrawText(
         texto_nivel,
@@ -283,7 +280,7 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
         if (recursos.respuestas_pregunta[0].activo == 1)
         {
-            actualizar_respuestas_pregunta(recursos);
+            actualizar_respuestas_pregunta(recursos, pantalla);
             if (recursos.progreso.preguntas_completadas < 3)
             {
                 d_pregunta(recursos, ancho, alto);
@@ -353,7 +350,7 @@ int d_boton_menu(Texture2D imagenes[2], int ancho, int y)
 
     if (encima == 1)
     {
-        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         {
             return 1;
         }
@@ -483,34 +480,50 @@ void configurar_nivel(sTrecur &recursos)
     {
     case 0: // NEPTUNO
         recursos.inter_gene = 2.0;
+        recursos.dificultad_nivel = 1.0;
+
         break;
 
     case 1: // URANO
         recursos.inter_gene = 1.8;
+        recursos.dificultad_nivel = 1.1;
+
         break;
 
     case 2: // SATURNO
         recursos.inter_gene = 1.6;
+        recursos.dificultad_nivel = 1.2;
+
         break;
 
     case 3: // JUPITER
         recursos.inter_gene = 1.4;
+        recursos.dificultad_nivel = 1.3;
+
         break;
 
     case 4: // MARTE
         recursos.inter_gene = 1.2;
+        recursos.dificultad_nivel = 1.4;
+
         break;
 
     case 5: // TIERRA
         recursos.inter_gene = 1.0;
+        recursos.dificultad_nivel = 1.5;
+
         break;
 
     case 6: // VENUS
         recursos.inter_gene = 0.8;
+        recursos.dificultad_nivel = 1.6;
+
         break;
 
     case 7: // MERCURIO
         recursos.inter_gene = 0.6;
+        recursos.dificultad_nivel = 1.7;
+
         break;
     }
 
@@ -519,6 +532,8 @@ void configurar_nivel(sTrecur &recursos)
 
     recursos.progreso.preguntas_completadas = 0;
     recursos.progreso.temp_espera_pregunta = 10.0;
+    recursos.progreso.preguntas_correctas = 0;
+    recursos.progreso.vidas = 3;
 
     for (int i = 0; i < 3; i++)
     {
@@ -527,4 +542,9 @@ void configurar_nivel(sTrecur &recursos)
 
     recursos.progreso.temp_nivel = 60.0;
     recursos.progreso.temp_rest = 60.0;
+
+    for (int i = 0; i < 3; i++)
+    {
+        recursos.respuestas_desafio[i].activo = 0;
+    }
 }

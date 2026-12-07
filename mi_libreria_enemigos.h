@@ -29,7 +29,7 @@ void iniciar_enemigos(sTrecur &recursos);
 void generar_enemigo(sTrecur &recursos, int ancho, int alto);
 void mover_enemigos(sTrecur &recursos);
 void d_enemigos(sTrecur &recursos);
-void detectar_colisiones(sTrecur &recursos);
+void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla);
 void crear_explosion(float x, float y);
 void actualizar_particulas();
 void d_particulas();
@@ -111,34 +111,34 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
                     switch (recursos.enemigos[i].tipo)
                     {
                     case ene_basico:
-                        recursos.enemigos[i].velo = 350;
+                        recursos.enemigos[i].velo = 350 * recursos.dificultad_nivel;
                         recursos.enemigos[i].resistencia = 1;
                         recursos.enemigos[i].iter_pro = 3.0;
                         break;
 
                     case ene_rapido:
-                        recursos.enemigos[i].velo = 550;
+                        recursos.enemigos[i].velo = 550 * recursos.dificultad_nivel;
                         recursos.enemigos[i].resistencia = 1;
                         recursos.enemigos[i].iter_pro = 0.0;
 
                         break;
 
                     case ene_roca:
-                        recursos.enemigos[i].velo = 250;
+                        recursos.enemigos[i].velo = 250 * recursos.dificultad_nivel;
                         recursos.enemigos[i].resistencia = 3;
                         recursos.enemigos[i].iter_pro = 0.0;
 
                         break;
 
                     case ene_resis:
-                        recursos.enemigos[i].velo = 420;
+                        recursos.enemigos[i].velo = 420 * recursos.dificultad_nivel;
                         recursos.enemigos[i].resistencia = 4;
                         recursos.enemigos[i].iter_pro = 2.0;
 
                         break;
 
                     case ene_franco:
-                        recursos.enemigos[i].velo = 350;
+                        recursos.enemigos[i].velo = 350 * recursos.dificultad_nivel;
                         recursos.enemigos[i].resistencia = 2;
                         recursos.enemigos[i].iter_pro = 1.5;
 
@@ -229,7 +229,7 @@ void d_enemigos(sTrecur &recursos)
     }
 }
 
-void detectar_colisiones(sTrecur &recursos)
+void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
 {
     int i, j, k;
     for (i = 0; i < MAX_ENEMIGOS; i++)
@@ -303,6 +303,11 @@ void detectar_colisiones(sTrecur &recursos)
                 }
             }
         }
+    }
+
+    if (recursos.progreso.vidas <= 0)
+    {
+        pantalla = gameover;
     }
 }
 
@@ -468,7 +473,7 @@ void dis_pro_ene(sTrecur &recursos)
                                     recursos.enemigos[i].posicion.x,
                                     recursos.enemigos[i].posicion.y + 75};
 
-                            recursos.enemigos[i].pro_ene[j].velo = 700;
+                            recursos.enemigos[i].pro_ene[j].velo = 600 * recursos.dificultad_nivel;
 
                             recursos.enemigos[i].pro_ene[j].area_colision =
                                 {
