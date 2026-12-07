@@ -148,7 +148,11 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 
                     recursos.enemigos[i].activo = true;
 
-                    recursos.enemigos[i].area_colision = {recursos.enemigos[i].posicion.x + 15, recursos.enemigos[i].posicion.y + 15, 80, 80};
+                    recursos.enemigos[i].area_colision = {
+                    recursos.enemigos[i].posicion.x + 5,
+                    recursos.enemigos[i].posicion.y + 5,
+                    110,
+                    110};
 
                     break;
                 }
@@ -167,8 +171,8 @@ void mover_enemigos(sTrecur &recursos)
         {
             recursos.enemigos[i].posicion.x -= recursos.enemigos[i].velo * tiempo;
 
-            recursos.enemigos[i].area_colision.x = recursos.enemigos[i].posicion.x + 15;
-            recursos.enemigos[i].area_colision.y = recursos.enemigos[i].posicion.y + 15;
+            recursos.enemigos[i].area_colision.x = recursos.enemigos[i].posicion.x + 5;
+            recursos.enemigos[i].area_colision.y = recursos.enemigos[i].posicion.y + 5;
 
             if (recursos.enemigos[i].posicion.x + 120 < 0)
             {

@@ -40,10 +40,10 @@ void iniciar_nave(sTrecur &recursos, int ancho, int alto)
     }
 
     recursos.nave.area_colision = {
-        recursos.nave.posicion.x + 25,
-        recursos.nave.posicion.y + 25,
-        100,
-        100};
+    recursos.nave.posicion.x + 5,
+    recursos.nave.posicion.y + 5,
+    140,
+    140};
 }
 
 void d_nave(sTrecur &recursos)
@@ -108,8 +108,8 @@ void mover_nave(sTrecur &recursos, int ancho, int alto)
         recursos.nave.posicion.y = alto - 150;
     }
 
-    recursos.nave.area_colision.x = recursos.nave.posicion.x + 25;
-    recursos.nave.area_colision.y = recursos.nave.posicion.y + 25;
+    recursos.nave.area_colision.x = recursos.nave.posicion.x + 5;
+    recursos.nave.area_colision.y = recursos.nave.posicion.y + 5;
 }
 
 void dis_pro_nave(sTrecur &recursos)
