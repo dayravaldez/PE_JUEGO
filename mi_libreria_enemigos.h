@@ -56,7 +56,7 @@ void iniciar_enemigos(sTrecur &recursos)
         recursos.enemigos[i].temp_pro = 0;
         recursos.enemigos[i].iter_pro = 0;
 
-        for (j = 0; j < 5; j++)
+        for (j = 0; j < 10; j++)
         {
             recursos.enemigos[i].pro_ene[j].posicion = {0, 0};
             recursos.enemigos[i].pro_ene[j].velo = 0;
@@ -113,7 +113,7 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
                     case ene_basico:
                         recursos.enemigos[i].velo = 350;
                         recursos.enemigos[i].resistencia = 1;
-                        recursos.enemigos[i].iter_pro = 3.0;
+                        recursos.enemigos[i].iter_pro = 1.0;
                         break;
 
                     case ene_rapido:
@@ -252,7 +252,7 @@ void detectar_colisiones(sTrecur &recursos)
             }
         }
 
-        for (j = 0; j < 5; j++)
+        for (j = 0; j < 10; j++)
         {
             if (recursos.enemigos[i].pro_ene[j].activo == true)
             {
@@ -459,7 +459,7 @@ void dis_pro_ene(sTrecur &recursos)
 
                 if (recursos.enemigos[i].temp_pro >= recursos.enemigos[i].iter_pro)
                 {
-                    for (j = 0; j < 5; j++)
+                    for (j = 0; j < 10; j++)
                     {
                         if (recursos.enemigos[i].pro_ene[j].activo == false)
                         {
@@ -498,7 +498,7 @@ void mover_proye_ene(sTrecur &recursos)
 
     for (i = 0; i < MAX_ENEMIGOS; i++)
     {
-        for (j = 0; j < 5; j++)
+        for (j = 0; j < 10; j++)
         {
             if (recursos.enemigos[i].pro_ene[j].activo == true)
             {
@@ -524,7 +524,7 @@ void d_pro_ene(sTrecur &recursos)
 
     for (i = 0; i < MAX_ENEMIGOS; i++)
     {
-        for (j = 0; j < 5; j++)
+        for (j = 0; j < 10; j++)
         {
             if (recursos.enemigos[i].pro_ene[j].activo == true)
             {

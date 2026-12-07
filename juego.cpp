@@ -115,6 +115,14 @@ void cargar(sTrecur &recursos)
     recursos.imagenes.planetas[6] = LoadTexture("imagenes/urano.png");
     recursos.imagenes.planetas[7] = LoadTexture("imagenes/neptuno.png");
 
+    recursos.imagenes.planetas_gris[0] = LoadTexture("imagenes/mercurio_gris.png");
+    recursos.imagenes.planetas_gris[1] = LoadTexture("imagenes/venus_gris.png");
+    recursos.imagenes.planetas_gris[2] = LoadTexture("imagenes/tierra_gris.png");
+    recursos.imagenes.planetas_gris[3] = LoadTexture("imagenes/marte_gris.png");
+    recursos.imagenes.planetas_gris[4] = LoadTexture("imagenes/jupiter_gris.png");
+    recursos.imagenes.planetas_gris[5] = LoadTexture("imagenes/saturno_gris.png");
+    recursos.imagenes.planetas_gris[6] = LoadTexture("imagenes/urano_gris.png");
+
     recursos.imagenes.ene_basico = LoadTexture("imagenes/ene_basico.png");
     recursos.imagenes.ene_franco = LoadTexture("imagenes/ene_perseguidor.png");
     recursos.imagenes.ene_rapido = LoadTexture("imagenes/ene_rapido.png");
@@ -441,16 +449,17 @@ void d_planetas(sTrecur &recursos)
                 YELLOW);
         }
 
-        DrawTexturePro(recursos.imagenes.planetas[i],
-                       {0, 0,
-                        (float)recursos.imagenes.planetas[i].width,
-                        (float)recursos.imagenes.planetas[i].height},
-                       {recursos.areas.planetas[i].centro.x - recursos.areas.planetas[i].radio,
+        Texture2D img = recursos.planteas.desblo[i] ? recursos.imagenes.planetas[i]
+                                            : recursos.imagenes.planetas_gris[i];
+
+        DrawTexturePro(img,
+                    {0, 0, (float)img.width, (float)img.height},
+                    {recursos.areas.planetas[i].centro.x - recursos.areas.planetas[i].radio,
                         recursos.areas.planetas[i].centro.y - recursos.areas.planetas[i].radio,
                         recursos.areas.planetas[i].radio * 2,
                         recursos.areas.planetas[i].radio * 2},
-                       {0, 0}, 0, WHITE);
-    }
+                    {0, 0}, 0, WHITE);
+            }
 }
 
 void seleccionar_planeta(sTrecur &recursos, pantalla_juego &pantalla)
