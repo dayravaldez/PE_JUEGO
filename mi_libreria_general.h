@@ -39,6 +39,7 @@ typedef struct
 {
     Texture2D sol;
     Texture2D planetas[8];
+    Texture2D planetas_gris[8];
     Texture2D cielo;
     Texture2D juego;
     Texture2D ene_basico;
@@ -126,7 +127,7 @@ typedef struct
     int resistencia;
     float temp_pro;
     float iter_pro;
-    sTproyectil pro_ene[5];
+    sTproyectil pro_ene[10];
 
 } sTenemigo;
 
