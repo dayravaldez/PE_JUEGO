@@ -25,6 +25,7 @@ void d_planetas(sTrecur &recursos);
 void seleccionar_planeta(sTrecur &recursos, pantalla_juego &pantalla);
 void configurar_nivel(sTrecur &recursos);
 int d_boton_menu(Texture2D imagenes[2], int ancho, int y);
+void d_vidas(sTrecur &recursos, int x, int y);
 
 int main()
 {
@@ -134,6 +135,9 @@ void cargar(sTrecur &recursos)
     recursos.imagenes.boton_victoria[1] = LoadTexture("imagenes/boton_victoria_sel.png");
     recursos.imagenes.boton_gameover[0] = LoadTexture("imagenes/boton_gameover.png");
     recursos.imagenes.boton_gameover[1] = LoadTexture("imagenes/boton_gameover_sel.png");
+    recursos.imagenes.vida_llena = LoadTexture("imagenes/vida_llena.png");
+    recursos.imagenes.vida_vacia = LoadTexture("imagenes/vida_vacia.png");
+
     for (int i = 0; i < 8; i++)
     {
         recursos.planteas.desblo[i] = false;
@@ -239,6 +243,8 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
         30,
         YELLOW);
 
+    d_vidas(recursos, 30, 110);
+
     const char *texto_nivel = TextFormat("NIVEL: %d", recursos.progreso.nivel_actual + 1);
     const char *texto_planeta = recursos.nombres_planetas[recursos.progreso.nivel_actual];
 
@@ -271,6 +277,20 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
     {
         pantalla = gameover;
     }
+
+    if (recursos.progreso.vidas <= 0)
+    {
+        recursos.progreso.temp_gameover -= tiempo;
+
+        if (recursos.progreso.temp_gameover <= 0)
+        {
+            pantalla = gameover;
+        }
+
+        return;
+    }
+
+    recursos.progreso.temp_gameover = 1.0f;
 
     if (recursos.progreso.preguntas_completadas < 3)
     {
@@ -457,6 +477,20 @@ void d_planetas(sTrecur &recursos)
                         recursos.areas.planetas[i].radio * 2},
                     {0, 0}, 0, WHITE);
             }
+}
+
+void d_vidas(sTrecur &recursos, int x, int y)
+{
+    float escala = 0.8f;
+    float paso = recursos.imagenes.vida_llena.width * escala + 6;
+
+    for (int i = 0; i < 3; i++)
+    {
+        Texture2D img = (i < recursos.progreso.vidas) ? recursos.imagenes.vida_llena
+                                                      : recursos.imagenes.vida_vacia;
+
+        DrawTextureEx(img, {x + i * paso, (float)y}, 0, escala, WHITE);
+    }
 }
 
 void seleccionar_planeta(sTrecur &recursos, pantalla_juego &pantalla)

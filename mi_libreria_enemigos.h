@@ -289,10 +289,11 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
         }
     }
 
+    /*
     if (recursos.progreso.vidas <= 0)
     {
         pantalla = gameover;
-    }
+    } */
 }
 
 void crear_explosion(float x, float y)
