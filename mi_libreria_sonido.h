@@ -26,6 +26,7 @@ void cargar_sonidos(sTrecur &recursos)
     SetSoundVolume(recursos.sonidos.pro_enemigos, 0.4f);
     SetSoundVolume(recursos.sonidos.pro_nave, 0.4f);
     SetSoundVolume(recursos.audio_pregunta, 1.0f);
+    SetSoundVolume(recursos.sonidos.colision, 0.5);
 }
 
 // Se llama UNA vez por frame. Cambia la musica cuando cambia la pantalla
@@ -109,4 +110,3 @@ void liberar_sonidos(sTrecur &recursos)
         recursos.audio_cargado = 0;
     }
 }
-

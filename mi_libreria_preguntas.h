@@ -31,8 +31,6 @@ int obtener_id_pregunta(sTrecur &recursos, int numero);
 int obtener_nombre_audio(int id, char nombre_audio[]);
 void cargar_audio_pregunta(sTrecur &recursos, int id);
 
-
-
 void cargar_preguntas(sTrecur &recursos)
 {
     FILE *archivo = fopen("preguntas.txt", "r");
@@ -270,7 +268,10 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
                             }
                             else
                             {
-                                recursos.progreso.puntuacion -= 10;
+                                if (recursos.progreso.puntuacion != 0)
+                                {
+                                    recursos.progreso.puntuacion -= 10;
+                                }
                                 recursos.progreso.vidas--;
                                 PlaySound(recursos.sonidos.resp_incorrecta); // <-- nuevo
                                 PlaySound(recursos.sonidos.pierde_vida);
@@ -311,7 +312,10 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
                 {
                     if (respuesta_salio == 1)
                     {
-                        recursos.progreso.puntuacion -= 10;
+                        if (recursos.progreso.puntuacion != 0)
+                        {
+                            recursos.progreso.puntuacion -= 10;
+                        }
                         recursos.progreso.preguntas_completadas++;
                         recursos.progreso.temp_espera_pregunta = 10.0;
                     }
@@ -542,7 +546,6 @@ int obtener_id_pregunta(sTrecur &recursos, int numero)
     return (nivel * 10) + indice;
 }
 
-
 int obtener_nombre_audio(int id, char nombre_audio[])
 {
     FILE *arch;
@@ -605,4 +608,3 @@ void cargar_audio_pregunta(sTrecur &recursos, int id)
     }
 }
 #endif
-

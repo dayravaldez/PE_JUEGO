@@ -165,8 +165,8 @@ void cargar(sTrecur &recursos)
     recursos.progreso.nivel_actual = -1;
     recursos.progreso.vidas = 3;
     recursos.progreso.puntuacion = 0;
-    recursos.progreso.temp_nivel = 75.0;
-    recursos.progreso.temp_rest = 60.0;
+    recursos.progreso.temp_nivel = 80.0;
+    recursos.progreso.temp_rest = 80.0;
     recursos.progreso.preguntas_completadas = 0;
     recursos.progreso.temp_espera_pregunta = 10.0;
     recursos.progreso.preguntas_correctas = 0;
