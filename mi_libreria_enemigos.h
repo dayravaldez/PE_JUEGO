@@ -82,7 +82,8 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
             if (recursos.enemigos[i].activo == false)
             {
 
-                int pos_y = 50 + rand() % (alto - 200);
+                int zona_hud = 175;
+                int pos_y = zona_hud + rand() % (alto - zona_hud - 140);
                 int esp_dispo = 1;
 
                 for (int j = 0; j < MAX_ENEMIGOS; j++)

@@ -234,36 +234,37 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
     DrawText(
         TextFormat("TIEMPO: %02d", (int)recursos.progreso.temp_rest),
-        30,
-        30,
-        30,
+        25,
+        15,
+        24,
         WHITE);
 
     DrawText(
         TextFormat("PUNTOS: %d", recursos.progreso.puntuacion),
-        30,
-        70,
-        30,
+        25,
+        45,
+        24,
         YELLOW);
 
-    d_vidas(recursos, 30, 110);
+    d_vidas(recursos, 25, 75);
 
     const char *texto_nivel = TextFormat("NIVEL: %d", recursos.progreso.nivel_actual + 1);
     const char *texto_planeta = recursos.nombres_planetas[recursos.progreso.nivel_actual];
 
     DrawText(
         texto_nivel,
-        ancho - MeasureText(texto_nivel, 30) - 30,
-        30,
-        30,
+        ancho - MeasureText(texto_nivel, 24) - 25,
+        15,
+        24,
         WHITE);
 
     DrawText(
         texto_planeta,
-        ancho - MeasureText(texto_planeta, 30) - 30,
-        70,
-        30,
+        ancho - MeasureText(texto_planeta, 24) - 25,
+        45,
+        24,
         WHITE);
+
     float tiempo = GetFrameTime();
 
     if (recursos.progreso.temp_rest > 0)

@@ -98,9 +98,9 @@ void mover_nave(sTrecur &recursos, int ancho, int alto)
         recursos.nave.posicion.x = ancho - 150;
     }
 
-    if (recursos.nave.posicion.y < 0)
+    if (recursos.nave.posicion.y < 175)
     {
-        recursos.nave.posicion.y = 0;
+        recursos.nave.posicion.y = 175;
     }
 
     if (recursos.nave.posicion.y + 150 > alto)
