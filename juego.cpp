@@ -206,6 +206,15 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
                    recursos.areas.salir,
                    {0, 0}, 0, WHITE);
 
+    if (recursos.progreso.nivel_actual == -1)
+    {
+        const char *mensaje = "SELECCIONA UN PLANETA PARA COMENZAR";
+        int tamano = 30;
+        int ancho_texto = MeasureText(mensaje, tamano);
+
+        DrawText(mensaje, (ancho - ancho_texto) / 2, alto - 210, tamano, WHITE);
+    }
+
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         if (sobre_comenzar)
