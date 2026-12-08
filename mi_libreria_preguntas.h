@@ -28,7 +28,7 @@ void generar_respuestas_desafio(sTrecur &recursos);
 void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla);
 void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto);
 int obtener_id_pregunta(sTrecur &recursos, int numero);
-//int obtener_nombre_audio(int id, char nombre_audio[]);
+// int obtener_nombre_audio(int id, char nombre_audio[]);
 int obtener_nombre_audio(int id, char nombre_audio[], sTrecur &recursos);
 
 void cargar_audio_pregunta(sTrecur &recursos, int id);
@@ -143,8 +143,10 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
     // DIBUJAR LAS TRES RESPUESTAS
     for (int i = 0; i < 3; i++)
     {
-        if (recursos.respuestas_pregunta[i].activo == 1)
+        if (recursos.respuestas_pregunta[i].activo == 1 &&
+            recursos.progreso.temp_espera_pregunta <= 0)
         {
+
             Rectangle area =
                 recursos.respuestas_pregunta[i].area_colision;
 
@@ -157,6 +159,8 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
                 area.y + (area.height - 22) / 2,
                 22,
                 WHITE);
+
+            // recursos.progreso.temp_espera_pregunta <= 0
         }
     }
 }
@@ -174,6 +178,9 @@ void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
     int id = obtener_id_pregunta(recursos, recursos.progreso.preguntas_completadas);
 
     cargar_audio_pregunta(recursos, id);
+
+    // Aquiii se agrego un temporizador para que la respuestas salga despues de la pregunta
+    recursos.progreso.temp_espera_pregunta = 3.0f;
 
     int ancho_maximo = 0, ancho_rectangulo, ancho_texto, i;
 
@@ -221,6 +228,14 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
 
     if (recursos.progreso.preguntas_completadas < 3)
     {
+
+        // siguiente parte de el temp de preguntas
+
+        if (recursos.progreso.temp_espera_pregunta > 0)
+        {
+            recursos.progreso.temp_espera_pregunta -= tiempo;
+        }
+
         if (recursos.progreso.temp_espera_pregunta <= 0)
         {
             sTpregunta pregunta = obtener_pregunta(recursos, recursos.progreso.preguntas_completadas);
@@ -333,7 +348,7 @@ void d_desafio(sTrecur &recursos, pantalla_juego &pantalla, int ancho, int alto)
 
     for (i = 0; i < 3; i++)
     {
-        if (recursos.respuestas_desafio[i].activo == 1)
+        if (recursos.respuestas_desafio[i].activo == 1 && recursos.progreso.temp_espera_desafio <= 0)
         {
             int planeta = recursos.pregu_planet.respuestas[i];
 
@@ -358,6 +373,12 @@ void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla)
 {
     float tiempo = GetFrameTime();
     int i, j, sig;
+
+    if (recursos.progreso.temp_espera_desafio > 0)
+    {
+        recursos.progreso.temp_espera_desafio -= tiempo;
+        return;
+    }
 
     for (i = 0; i < 3; i++)
     {
@@ -482,6 +503,10 @@ void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto)
     int i;
 
     generar_respuestas_desafio(recursos);
+    
+    PlaySound(recursos.sonidos.desafio);
+
+    recursos.progreso.temp_espera_desafio = 3.0f;
 
     int zona_hud = 185;
     int alto_jugable = alto - zona_hud - 40;
@@ -512,7 +537,6 @@ int obtener_id_pregunta(sTrecur &recursos, int numero)
 
     return (nivel * 10) + indice;
 }
-
 
 int obtener_nombre_audio(int id, char nombre_audio[], sTrecur &recursos)
 {
@@ -565,7 +589,7 @@ void cargar_audio_pregunta(sTrecur &recursos, int id)
     char nombre_audio[50];
     char ruta_completa[100];
 
-    if (obtener_nombre_audio(id, nombre_audio,recursos))
+    if (obtener_nombre_audio(id, nombre_audio, recursos))
     {
         concatenar("sonido/", nombre_audio, ruta_completa);
         recursos.audio_pregunta = LoadSound(ruta_completa);

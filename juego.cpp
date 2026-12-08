@@ -148,6 +148,8 @@ void cargar(sTrecur &recursos)
     recursos.imagenes.vida_llena = LoadTexture("imagenes/vida_llena.png");
     recursos.imagenes.vida_vacia = LoadTexture("imagenes/vida_vacia.png");
 
+    recursos.sonidos.desafio = LoadSound("sonido/desafio.wav");
+
     for (int i = 0; i < 8; i++)
     {
         recursos.planteas.desblo[i] = false;
@@ -182,9 +184,9 @@ void cargar(sTrecur &recursos)
     recursos.audio_cargado = 0;
     recursos.salir_juego = false;
 
-
-    // Aquiiii es donde se realiza el calculo de nreg 
+    // Aquiiii es donde se realiza el calculo de nreg
     recursos.cant_audios = system("nreg audios.dat");
+    recursos.progreso.temp_inicio_desafio = -1.0;
 }
 
 void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
@@ -392,6 +394,25 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
         }
         else
         {
+
+            // ESPERAR 3 SEGUNDOS ANTES DE MOSTRAR EL DESAFIO
+            if (recursos.progreso.temp_inicio_desafio < 0)
+            {
+                recursos.progreso.temp_inicio_desafio = 3.0f;
+            }
+
+            if (recursos.progreso.temp_inicio_desafio > 0)
+            {
+                recursos.progreso.temp_inicio_desafio -= GetFrameTime();
+
+                if (recursos.progreso.temp_inicio_desafio > 0)
+                {
+                    return;
+                }
+
+                recursos.progreso.temp_inicio_desafio = 0;
+            }
+
             // INICIAR LAS RESPUESTAS DEL DESAFIO
             if (recursos.respuestas_desafio[0].activo == 0)
             {
@@ -498,7 +519,7 @@ void iniciar_areas_menu(sTboton &areas, int ancho, int alto)
     float y = alto * 0.50f;
 
     areas.comenzar = {ancho / 2.0f - 220, (float)(alto - 150), 200, 60};
-    areas.salir    = {ancho / 2.0f + 20,  (float)(alto - 150), 200, 60};
+    areas.salir = {ancho / 2.0f + 20, (float)(alto - 150), 200, 60};
 
     // Planetas en orden desde el Sol
     areas.planetas[0] = {{ancho * 0.19f, y - 15}, 25}; // Mercurio
@@ -644,6 +665,7 @@ void configurar_nivel(sTrecur &recursos)
     recursos.progreso.temp_espera_pregunta = 10.0;
     recursos.progreso.preguntas_correctas = 0;
     recursos.progreso.vidas = 3;
+    recursos.progreso.temp_inicio_desafio = -1.0;
 
     for (int i = 0; i < 3; i++)
     {

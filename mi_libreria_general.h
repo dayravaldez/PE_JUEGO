@@ -61,7 +61,7 @@ typedef struct
 
 typedef struct
 {
-
+    Sound desafio;
 } sTsonido;
 
 typedef struct
@@ -102,6 +102,8 @@ typedef struct
     float temp_espera_pregunta;
     float temp_gameover;
     int preguntas_correctas;
+    float temp_espera_desafio;
+    float temp_inicio_desafio;
 
 } sTprogreso;
 
