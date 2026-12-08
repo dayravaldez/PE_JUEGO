@@ -185,6 +185,8 @@ typedef struct
     int audio_cargado;
     bool salir_juego;
 
+    int cant_audios;
+
 } sTrecur;
 
 #endif

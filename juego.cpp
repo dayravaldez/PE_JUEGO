@@ -181,6 +181,10 @@ void cargar(sTrecur &recursos)
     }
     recursos.audio_cargado = 0;
     recursos.salir_juego = false;
+
+
+    // Aquiiii es donde se realiza el calculo de nreg 
+    recursos.cant_audios = system("nreg audios.dat");
 }
 
 void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
