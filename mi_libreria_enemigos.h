@@ -82,7 +82,8 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
             if (recursos.enemigos[i].activo == false)
             {
 
-                int pos_y = 50 + rand() % (alto - 200);
+                int zona_hud = 175;
+                int pos_y = zona_hud + rand() % (alto - zona_hud - 140);
                 int esp_dispo = 1;
 
                 for (int j = 0; j < MAX_ENEMIGOS; j++)
@@ -148,7 +149,11 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 
                     recursos.enemigos[i].activo = true;
 
-                    recursos.enemigos[i].area_colision = {recursos.enemigos[i].posicion.x + 15, recursos.enemigos[i].posicion.y + 15, 80, 80};
+                    recursos.enemigos[i].area_colision = {
+                    recursos.enemigos[i].posicion.x + 5,
+                    recursos.enemigos[i].posicion.y + 5,
+                    110,
+                    110};
 
                     break;
                 }
@@ -167,8 +172,8 @@ void mover_enemigos(sTrecur &recursos)
         {
             recursos.enemigos[i].posicion.x -= recursos.enemigos[i].velo * tiempo;
 
-            recursos.enemigos[i].area_colision.x = recursos.enemigos[i].posicion.x + 15;
-            recursos.enemigos[i].area_colision.y = recursos.enemigos[i].posicion.y + 15;
+            recursos.enemigos[i].area_colision.x = recursos.enemigos[i].posicion.x + 5;
+            recursos.enemigos[i].area_colision.y = recursos.enemigos[i].posicion.y + 5;
 
             if (recursos.enemigos[i].posicion.x + 120 < 0)
             {
@@ -452,10 +457,34 @@ void dis_pro_ene(sTrecur &recursos)
                     {
                         if (recursos.enemigos[i].pro_ene[j].activo == false)
                         {
+                            float pico_x = 0;
+                            float pico_y = 52;
+
+                            switch (recursos.enemigos[i].tipo)
+                            {
+                            case ene_basico:
+                                pico_x = -7;
+                                pico_y = 52;
+                                break;
+
+                            case ene_resis:
+                                pico_x = -12;
+                                pico_y = 50;
+                                break;
+
+                            case ene_franco:
+                                pico_x = 2;
+                                pico_y = 55;
+                                break;
+
+                            default:
+                                break;
+                            }
+
                             recursos.enemigos[i].pro_ene[j].posicion =
                                 {
-                                    recursos.enemigos[i].posicion.x,
-                                    recursos.enemigos[i].posicion.y + 75};
+                                    recursos.enemigos[i].posicion.x + pico_x,
+                                    recursos.enemigos[i].posicion.y + pico_y};
 
                             recursos.enemigos[i].pro_ene[j].velo = 600 * recursos.dificultad_nivel;
 

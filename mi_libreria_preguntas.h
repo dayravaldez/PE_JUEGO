@@ -117,13 +117,26 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
         recursos,
         recursos.progreso.preguntas_completadas);
 
-    // DIBUJAR EL ENUNCIADO
-    DrawText(
-        pregunta.pregunta,
-        (ancho - MeasureText(pregunta.pregunta, 30)) / 2,
-        40,
-        30,
-        WHITE);
+    int ancho_disponible = ancho - 460;
+    int tam_fuente = 26;
+
+    while (MeasureText(pregunta.pregunta, tam_fuente) > ancho_disponible && tam_fuente > 16)
+    {
+        tam_fuente--;
+    }
+
+    int ancho_texto = MeasureText(pregunta.pregunta, tam_fuente);
+    int pos_x = (ancho - ancho_texto) / 2;
+    int pos_y = 115;
+
+    DrawRectangleRounded(
+        {(float)pos_x - 20, (float)pos_y - 10, (float)ancho_texto + 40, (float)tam_fuente + 20},
+        0.3f, 8, Fade(BLACK, 0.7f));
+    DrawRectangleRoundedLinesEx(
+        {(float)pos_x - 20, (float)pos_y - 10, (float)ancho_texto + 40, (float)tam_fuente + 20},
+        0.3f, 8, 2, SKYBLUE);
+
+    DrawText(pregunta.pregunta, pos_x, pos_y, tam_fuente, WHITE);
 
     // DIBUJAR LAS TRES RESPUESTAS
     for (int i = 0; i < 3; i++)
@@ -144,6 +157,7 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
                 WHITE);
         }
     }
+    
 }
 
 void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
@@ -175,13 +189,16 @@ void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
 
     ancho_rectangulo = ancho_maximo + 30;
 
+    int zona_hud = 185;
+    int alto_jugable = alto - zona_hud - 40;
+
     // INICIALIZAR LAS TRES RESPUESTAS
     for (int i = 0; i < 3; i++)
     {
         recursos.respuestas_pregunta[i].posicion.x = ancho;
 
         recursos.respuestas_pregunta[i].posicion.y =
-            (alto * (i + 1) / 4) - 30;
+            zona_hud + (alto_jugable * i / 3) + 20;
 
         recursos.respuestas_pregunta[i].velo = 300.0f;
 
@@ -295,11 +312,22 @@ void d_desafio(sTrecur &recursos, pantalla_juego &pantalla, int ancho, int alto)
 {
     int i;
 
+    int ancho_texto = MeasureText(recursos.pregu_planet.pregunta, 26);
+    int pos_x = (ancho - ancho_texto) / 2;
+    int pos_y = 115;
+
+    DrawRectangleRounded(
+        {(float)pos_x - 20, (float)pos_y - 10, (float)ancho_texto + 40, 46.0f},
+        0.3f, 8, Fade(BLACK, 0.7f));
+    DrawRectangleRoundedLinesEx(
+        {(float)pos_x - 20, (float)pos_y - 10, (float)ancho_texto + 40, 46.0f},
+        0.3f, 8, 2, SKYBLUE);
+
     DrawText(
         recursos.pregu_planet.pregunta,
-        (ancho - MeasureText(recursos.pregu_planet.pregunta, 30)) / 2,
-        40,
-        30,
+        pos_x,
+        pos_y,
+        26,
         WHITE);
 
     for (i = 0; i < 3; i++)
@@ -454,10 +482,13 @@ void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto)
 
     generar_respuestas_desafio(recursos);
 
+    int zona_hud = 185;
+    int alto_jugable = alto - zona_hud - 40;
+
     for (i = 0; i < 3; i++)
     {
         recursos.respuestas_desafio[i].posicion.x = ancho;
-        recursos.respuestas_desafio[i].posicion.y = (alto * (i + 1) / 4) - 30;
+        recursos.respuestas_desafio[i].posicion.y = zona_hud + (alto_jugable * i / 3) + 20;
 
         recursos.respuestas_desafio[i].velo = 300.0f;
 
