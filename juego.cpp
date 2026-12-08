@@ -234,6 +234,20 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
 void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 {
+    if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
+    {
+        if (recursos.audio_cargado == 1)
+        {
+            StopSound(recursos.audio_pregunta);
+        }
+
+        recursos.progreso.vidas = 3;
+        recursos.progreso.nivel_actual = -1;
+        iniciar_nave(recursos, ancho, alto);
+        iniciar_enemigos(recursos);
+        pantalla = menu;
+        return;
+    }
 
     Camera2D camara = {0};
     camara.zoom = 1.0f;
@@ -280,6 +294,9 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
         YELLOW);
 
     d_vidas(recursos, 25, 75);
+
+    const char *texto_menu = "PRESIONA ENTER PARA IR AL MENÚ";
+    DrawText(texto_menu, (ancho - MeasureText(texto_menu, 22)) / 2, 15, 22, Fade(WHITE, 0.7f));
 
     const char *texto_nivel = TextFormat("NIVEL: %d", recursos.progreso.nivel_actual + 1);
     const char *texto_planeta = recursos.nombres_planetas[recursos.progreso.nivel_actual];
