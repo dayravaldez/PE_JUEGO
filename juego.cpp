@@ -761,5 +761,3 @@ void configurar_nivel(sTrecur &recursos)
         recursos.puntos_n[recursos.progreso.nivel_actual] = 0;
     }
 }
-
-
