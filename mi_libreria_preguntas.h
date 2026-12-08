@@ -249,11 +249,14 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
                             {
                                 recursos.progreso.puntuacion += 10;
                                 recursos.progreso.preguntas_correctas++;
+                                PlaySound(recursos.sonidos.resp_correcta);     
                             }
                             else
                             {
                                 recursos.progreso.puntuacion -= 10;
                                 recursos.progreso.vidas--;
+                                PlaySound(recursos.sonidos.resp_incorrecta);   // <-- nuevo
+                                PlaySound(recursos.sonidos.pierde_vida);
                             }
 
                             for (int j = 0; j < 3; j++)
