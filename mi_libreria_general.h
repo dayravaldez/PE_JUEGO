@@ -62,7 +62,6 @@ typedef struct
 typedef struct
 {
     Sound desafio;
-
     Music fondo_menu;
     Music fondo_juego;
     Sound click_boton;
@@ -75,7 +74,6 @@ typedef struct
     Sound resp_correcta;
     Sound resp_incorrecta;
     Sound victoria;
-
 
 } sTsonido;
 
@@ -202,7 +200,7 @@ typedef struct
     int audio_cargado;
     bool salir_juego;
 
-    int cant_audios;
+    int puntos_n[8];
 
 } sTrecur;
 

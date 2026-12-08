@@ -287,6 +287,7 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
                             crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
                             recursos.enemigos[i].activo = false;
                             recursos.progreso.puntuacion += 10;
+                            recursos.puntos_n[recursos.progreso.nivel_actual] += 10;
                         }
                     }
                 }

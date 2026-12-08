@@ -11,7 +11,7 @@
 #include "mi_libreria_escenario.h"
 #include "mi_libreria_enemigos.h"
 #include "mi_libreria_preguntas.h"
-#include "mi_libreria_sonido.h" 
+#include "mi_libreria_sonido.h"
 
 // d = dibujar
 
@@ -47,7 +47,7 @@ int main()
     pantalla_juego pantalla = menu;
 
     cargar(recursos);
-    cargar_sonidos(recursos); 
+    cargar_sonidos(recursos);
 
     cargar_preguntas(recursos);
     configurar_nivel(recursos);
@@ -165,7 +165,7 @@ void cargar(sTrecur &recursos)
     recursos.progreso.nivel_actual = -1;
     recursos.progreso.vidas = 3;
     recursos.progreso.puntuacion = 0;
-    recursos.progreso.temp_nivel = 60.0;
+    recursos.progreso.temp_nivel = 75.0;
     recursos.progreso.temp_rest = 60.0;
     recursos.progreso.preguntas_completadas = 0;
     recursos.progreso.temp_espera_pregunta = 10.0;
@@ -189,9 +189,13 @@ void cargar(sTrecur &recursos)
     recursos.audio_cargado = 0;
     recursos.salir_juego = false;
 
-    // Aquiiii es donde se realiza el calculo de nreg
-    recursos.cant_audios = system("nreg audios.dat");
     recursos.progreso.temp_inicio_desafio = -1.0;
+
+    for (int k = 0; k < 8; k++)
+    {
+        recursos.puntos_n[k] = 0;
+    }
+    recursos.progreso.puntuacion = 0;
 }
 
 void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
@@ -230,7 +234,7 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
     {
         if (sobre_comenzar || sobre_salir)
         {
-            PlaySound(recursos.sonidos.click_boton); 
+            PlaySound(recursos.sonidos.click_boton);
         }
 
         if (sobre_comenzar)
@@ -690,5 +694,11 @@ void configurar_nivel(sTrecur &recursos)
     for (int i = 0; i < 3; i++)
     {
         recursos.respuestas_desafio[i].activo = 0;
+    }
+
+    if (recursos.puntos_n[recursos.progreso.nivel_actual] > 0)
+    {
+        recursos.progreso.puntuacion = recursos.progreso.puntuacion - recursos.puntos_n[recursos.progreso.nivel_actual];
+        recursos.puntos_n[recursos.progreso.nivel_actual] = 0;
     }
 }

@@ -28,10 +28,10 @@ void generar_respuestas_desafio(sTrecur &recursos);
 void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla);
 void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto);
 int obtener_id_pregunta(sTrecur &recursos, int numero);
-// int obtener_nombre_audio(int id, char nombre_audio[]);
-int obtener_nombre_audio(int id, char nombre_audio[], sTrecur &recursos);
-
+int obtener_nombre_audio(int id, char nombre_audio[]);
 void cargar_audio_pregunta(sTrecur &recursos, int id);
+
+
 
 void cargar_preguntas(sTrecur &recursos)
 {
@@ -264,6 +264,7 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
                             if (i == pregunta.respuesta_correcta)
                             {
                                 recursos.progreso.puntuacion += 10;
+                                recursos.puntos_n[recursos.progreso.nivel_actual] += 10;
                                 recursos.progreso.preguntas_correctas++;
                                 PlaySound(recursos.sonidos.resp_correcta);
                             }
@@ -541,7 +542,8 @@ int obtener_id_pregunta(sTrecur &recursos, int numero)
     return (nivel * 10) + indice;
 }
 
-int obtener_nombre_audio(int id, char nombre_audio[], sTrecur &recursos)
+
+int obtener_nombre_audio(int id, char nombre_audio[])
 {
     FILE *arch;
     arch = fopen("audios.dat", "rb");
@@ -553,14 +555,12 @@ int obtener_nombre_audio(int id, char nombre_audio[], sTrecur &recursos)
         sTaudio audio;
 
         int inicio = 0;
-        int fin = recursos.cant_audios - 1;
+        int fin = 47; // 48 registros: índices del 0 al 47
 
-        // Búsqueda binaria
         while (inicio <= fin)
         {
             int medio = (inicio + fin) / 2;
 
-            // Posicionarse directamente en el registro central
             fseek(arch, medio * sizeof(sTaudio), SEEK_SET);
 
             fread(&audio, sizeof(sTaudio), 1, arch);
@@ -592,20 +592,17 @@ void cargar_audio_pregunta(sTrecur &recursos, int id)
     char nombre_audio[50];
     char ruta_completa[100];
 
-    if (obtener_nombre_audio(id, nombre_audio, recursos))
+    if (obtener_nombre_audio(id, nombre_audio))
     {
         concatenar("sonido/", nombre_audio, ruta_completa);
         recursos.audio_pregunta = LoadSound(ruta_completa);
 
         if (IsSoundValid(recursos.audio_pregunta))
         {
-            SetSoundVolume(recursos.audio_pregunta, 1.0);
             recursos.audio_cargado = 1;
             PlaySound(recursos.audio_pregunta);
         }
     }
 }
-
 #endif
 
-// falta la liberacion del audio de la pregunta !!!!

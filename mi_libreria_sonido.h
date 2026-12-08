@@ -25,6 +25,7 @@ void cargar_sonidos(sTrecur &recursos)
     SetMusicVolume(recursos.sonidos.fondo_menu, 0.5f);
     SetSoundVolume(recursos.sonidos.pro_enemigos, 0.4f);
     SetSoundVolume(recursos.sonidos.pro_nave, 0.4f);
+    SetSoundVolume(recursos.audio_pregunta, 1.0f);
 }
 
 // Se llama UNA vez por frame. Cambia la musica cuando cambia la pantalla
@@ -100,11 +101,12 @@ void liberar_sonidos(sTrecur &recursos)
     UnloadSound(recursos.sonidos.resp_correcta);
     UnloadSound(recursos.sonidos.resp_incorrecta);
     UnloadSound(recursos.sonidos.victoria);
+    UnloadSound(recursos.sonidos.desafio);
 
-    // aqui tambien queda resuelto tu "falta la liberacion del audio de la pregunta"
     if (recursos.audio_cargado == 1)
     {
         UnloadSound(recursos.audio_pregunta);
         recursos.audio_cargado = 0;
     }
 }
+
