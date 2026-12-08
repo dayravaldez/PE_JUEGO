@@ -165,8 +165,8 @@ void cargar(sTrecur &recursos)
     recursos.progreso.nivel_actual = -1;
     recursos.progreso.vidas = 3;
     recursos.progreso.puntuacion = 0;
-    recursos.progreso.temp_nivel = 80.0;
-    recursos.progreso.temp_rest = 80.0;
+    recursos.progreso.temp_nivel = 100.0;
+    recursos.progreso.temp_rest = 100.0;
     recursos.progreso.preguntas_completadas = 0;
     recursos.progreso.temp_espera_pregunta = 10.0;
     recursos.progreso.preguntas_correctas = 0;
@@ -690,8 +690,8 @@ void configurar_nivel(sTrecur &recursos)
         recursos.respuestas_pregunta[i].activo = 0;
     }
 
-    recursos.progreso.temp_nivel = 80.0;
-    recursos.progreso.temp_rest = 80.0;
+    recursos.progreso.temp_nivel = 100.0;
+    recursos.progreso.temp_rest = 100.0;
 
     for (int i = 0; i < 3; i++)
     {

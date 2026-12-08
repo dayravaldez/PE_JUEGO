@@ -36,7 +36,7 @@ void iniciar_nave(sTrecur &recursos, int ancho, int alto)
     for (int i = 0; i < 5; i++)
     {
         recursos.nave.pro_nave[i].activo = false;
-        recursos.nave.pro_nave[i].velo = 700;
+        recursos.nave.pro_nave[i].velo = 980;
 
         recursos.nave.pro_nave[i].area_colision = {0, 0, 15, 15};
     }
