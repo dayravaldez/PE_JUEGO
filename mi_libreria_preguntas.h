@@ -28,7 +28,9 @@ void generar_respuestas_desafio(sTrecur &recursos);
 void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla);
 void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto);
 int obtener_id_pregunta(sTrecur &recursos, int numero);
-int obtener_nombre_audio(int id, char nombre_audio[]);
+//int obtener_nombre_audio(int id, char nombre_audio[]);
+int obtener_nombre_audio(int id, char nombre_audio[], sTrecur &recursos);
+
 void cargar_audio_pregunta(sTrecur &recursos, int id);
 
 void cargar_preguntas(sTrecur &recursos)
@@ -157,7 +159,6 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
                 WHITE);
         }
     }
-    
 }
 
 void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
@@ -515,23 +516,44 @@ int obtener_id_pregunta(sTrecur &recursos, int numero)
     return (nivel * 10) + indice;
 }
 
-int obtener_nombre_audio(int id, char nombre_audio[])
+
+int obtener_nombre_audio(int id, char nombre_audio[], sTrecur &recursos)
 {
     FILE *arch;
     arch = fopen("audios.dat", "rb");
+
     int encontrado = 0;
 
     if (arch)
     {
         sTaudio audio;
 
-        while (fread(&audio, sizeof(sTaudio), 1, arch) == 1)
+        int inicio = 0;
+        int fin = recursos.cant_audios - 1;
+
+        // Búsqueda binaria
+        while (inicio <= fin)
         {
+            int medio = (inicio + fin) / 2;
+
+            // Posicionarse directamente en el registro central
+            fseek(arch, medio * sizeof(sTaudio), SEEK_SET);
+
+            fread(&audio, sizeof(sTaudio), 1, arch);
+
             if (audio.id_pregunta == id)
             {
                 copiar(audio.nombre_audio, nombre_audio);
                 encontrado = 1;
                 break;
+            }
+            else if (audio.id_pregunta < id)
+            {
+                inicio = medio + 1;
+            }
+            else
+            {
+                fin = medio - 1;
             }
         }
 
@@ -546,7 +568,7 @@ void cargar_audio_pregunta(sTrecur &recursos, int id)
     char nombre_audio[50];
     char ruta_completa[100];
 
-    if (obtener_nombre_audio(id, nombre_audio))
+    if (obtener_nombre_audio(id, nombre_audio,recursos))
     {
         concatenar("sonido/", nombre_audio, ruta_completa);
         recursos.audio_pregunta = LoadSound(ruta_completa);
