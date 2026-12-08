@@ -28,6 +28,9 @@ void configurar_nivel(sTrecur &recursos);
 int d_boton_menu(Texture2D imagenes[2], int ancho, int y);
 void d_vidas(sTrecur &recursos, int x, int y);
 
+// segundos que falta para ocultar el mensaje de "avanzaste de nivel"
+float temp_mensaje_nivel = 0;
+
 int main()
 {
     srand(time(NULL));
@@ -165,8 +168,8 @@ void cargar(sTrecur &recursos)
     recursos.progreso.nivel_actual = -1;
     recursos.progreso.vidas = 3;
     recursos.progreso.puntuacion = 0;
-    recursos.progreso.temp_nivel = 100.0;
-    recursos.progreso.temp_rest = 100.0;
+    recursos.progreso.temp_nivel = 90.0;
+    recursos.progreso.temp_rest = 90.0;
     recursos.progreso.preguntas_completadas = 0;
     recursos.progreso.temp_espera_pregunta = 10.0;
     recursos.progreso.preguntas_correctas = 0;
@@ -253,6 +256,55 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
     }
 }
 
+void d_mensaje_nivel(sTrecur &recursos, int ancho)
+{
+    if (temp_mensaje_nivel <= 0)
+    {
+        return;
+    }
+
+    temp_mensaje_nivel -= GetFrameTime();
+
+    if (temp_mensaje_nivel <= 0)
+    {
+        temp_mensaje_nivel = 0;
+        return;
+    }
+
+    // en el ultimo medio segundo se desvanece
+    float alfa = 1.0f;
+
+    if (temp_mensaje_nivel < 0.5f)
+    {
+        alfa = temp_mensaje_nivel / 0.5f;
+    }
+
+    Color verde = {120, 255, 160, 255};
+
+    const char *titulo = "¡HAS AVANZADO DE NIVEL!";
+    const char *detalle = TextFormat("NIVEL %d: %s", recursos.progreso.nivel_actual + 1,
+                                     recursos.nombres_planetas[recursos.progreso.nivel_actual]);
+
+    int ancho_titulo = MeasureText(titulo, 32);
+    int ancho_detalle = MeasureText(detalle, 24);
+    int ancho_texto = ancho_titulo;
+
+    if (ancho_detalle > ancho_texto)
+    {
+        ancho_texto = ancho_detalle;
+    }
+
+    Rectangle panel = {(float)((ancho - ancho_texto) / 2 - 35), 100, (float)ancho_texto + 70, 90};
+
+    DrawRectangleRounded(panel, 0.35f, 10, Fade(BLACK, 0.75f * alfa));
+    DrawRectangleRoundedLinesEx(panel, 0.35f, 10, 7, Fade(verde, 0.25f * alfa));
+    DrawRectangleRoundedLinesEx(panel, 0.35f, 10, 2, Fade(verde, alfa));
+
+    DrawText(titulo, (ancho - ancho_titulo) / 2 + 2, 114 + 2, 32, Fade(BLACK, alfa));
+    DrawText(titulo, (ancho - ancho_titulo) / 2, 114, 32, Fade(verde, alfa));
+    DrawText(detalle, (ancho - ancho_detalle) / 2, 154, 24, Fade(WHITE, alfa));
+}
+
 void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 {
     if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
@@ -335,6 +387,8 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
         45,
         24,
         WHITE);
+
+    d_mensaje_nivel(recursos, ancho);
 
     float tiempo = GetFrameTime();
 
@@ -444,6 +498,7 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
                 PlaySound(recursos.sonidos.nivel_completado);
                 configurar_nivel(recursos);
                 reiniciar_puntos_nivel(recursos);
+                temp_mensaje_nivel = 3.0f;
             }
             else
             {
@@ -625,6 +680,8 @@ void seleccionar_planeta(sTrecur &recursos, pantalla_juego &pantalla)
 
 void configurar_nivel(sTrecur &recursos)
 {
+    temp_mensaje_nivel = 0;
+
     switch (recursos.progreso.nivel_actual)
     {
     case 0: // NEPTUNO
@@ -690,8 +747,8 @@ void configurar_nivel(sTrecur &recursos)
         recursos.respuestas_pregunta[i].activo = 0;
     }
 
-    recursos.progreso.temp_nivel = 100.0;
-    recursos.progreso.temp_rest = 100.0;
+    recursos.progreso.temp_nivel = 90.0;
+    recursos.progreso.temp_rest = 90.0;
 
     for (int i = 0; i < 3; i++)
     {

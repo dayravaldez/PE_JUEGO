@@ -1,6 +1,3 @@
-#ifndef PREGUNTAS_LIBRERIA_H
-#define PREGUNTAS_LIBRERIA_H
-
 #include "raylib.h"
 #include "mi_libreria_general.h"
 
@@ -111,54 +108,147 @@ sTpregunta obtener_pregunta(sTrecur &recursos, int numero)
     return recursos.preguntas[recursos.progreso.nivel_actual][indice];
 }
 
+// Parte la pregunta en dos renglones cortando en el espacio mas cercano a la mitad
+void dividir_pregunta(const char texto[], char linea1[], char linea2[])
+{
+    int total = 0, i, j = 0, corte = -1, dist, mejor_dist = 100000;
+
+    while (texto[total] != '\0')
+    {
+        total++;
+    }
+
+    for (i = 0; i < total; i++)
+    {
+        if (texto[i] == ' ')
+        {
+            dist = i - total / 2;
+
+            if (dist < 0)
+            {
+                dist = -dist;
+            }
+
+            if (dist < mejor_dist)
+            {
+                mejor_dist = dist;
+                corte = i;
+            }
+        }
+    }
+
+    if (corte == -1)
+    {
+        copiar(texto, linea1);
+        linea2[0] = '\0';
+    }
+    else
+    {
+        for (i = 0; i < corte; i++)
+        {
+            linea1[i] = texto[i];
+        }
+        linea1[corte] = '\0';
+
+        for (i = corte + 1; i <= total; i++)
+        {
+            linea2[j] = texto[i];
+            j++;
+        }
+    }
+}
+
 void d_pregunta(sTrecur &recursos, int ancho, int alto)
 {
     sTpregunta pregunta = obtener_pregunta(
         recursos,
         recursos.progreso.preguntas_completadas);
 
-    int ancho_disponible = ancho - 460;
-    int tam_fuente = 26;
+    // Si la pregunta mide mas que este ancho se divide en dos renglones
+    int ancho_max_linea = (int)(ancho * 0.50f);
+    int tam_fuente = 24;
+    char linea1[256], linea2[256];
+    int dos_lineas = 0;
 
-    while (MeasureText(pregunta.pregunta, tam_fuente) > ancho_disponible && tam_fuente > 16)
+    copiar(pregunta.pregunta, linea1);
+    linea2[0] = '\0';
+
+    if (MeasureText(pregunta.pregunta, tam_fuente) > ancho_max_linea)
     {
-        tam_fuente--;
+        dividir_pregunta(pregunta.pregunta, linea1, linea2);
+
+        if (linea2[0] != '\0')
+        {
+            dos_lineas = 1;
+            tam_fuente = 22;
+        }
     }
 
-    int ancho_texto = MeasureText(pregunta.pregunta, tam_fuente);
-    int pos_x = (ancho - ancho_texto) / 2;
+    int ancho1 = MeasureText(linea1, tam_fuente);
+    int ancho2 = MeasureText(linea2, tam_fuente);
+    int ancho_texto = ancho1;
+
+    if (ancho2 > ancho_texto)
+    {
+        ancho_texto = ancho2;
+    }
+
+    int separacion = 4;
+    int alto_texto = tam_fuente;
+
+    if (dos_lineas == 1)
+    {
+        alto_texto = tam_fuente * 2 + separacion;
+    }
+
     int pos_y = 115;
 
-    DrawRectangleRounded(
-        {(float)pos_x - 20, (float)pos_y - 10, (float)ancho_texto + 40, (float)tam_fuente + 20},
-        0.3f, 8, Fade(BLACK, 0.7f));
-    DrawRectangleRoundedLinesEx(
-        {(float)pos_x - 20, (float)pos_y - 10, (float)ancho_texto + 40, (float)tam_fuente + 20},
-        0.3f, 8, 2, SKYBLUE);
+    if (dos_lineas == 1)
+    {
+        pos_y = 106;
+    }
 
-    DrawText(pregunta.pregunta, pos_x, pos_y, tam_fuente, WHITE);
+    Rectangle panel = {(float)((ancho - ancho_texto) / 2 - 22), (float)pos_y - 10,
+                       (float)ancho_texto + 44, (float)alto_texto + 20};
 
-    // DIBUJAR LAS TRES RESPUESTAS
+    // panel de la pregunta: fondo oscuro, brillo suave y borde celeste
+    DrawRectangleRounded(panel, 0.35f, 10, Fade(BLACK, 0.75f));
+    DrawRectangleRoundedLinesEx(panel, 0.35f, 10, 7, Fade(SKYBLUE, 0.25f));
+    DrawRectangleRoundedLinesEx(panel, 0.35f, 10, 2, SKYBLUE);
+
+    // cada renglon va centrado y con sombra para que se lea mejor
+    DrawText(linea1, (ancho - ancho1) / 2 + 2, pos_y + 2, tam_fuente, BLACK);
+    DrawText(linea1, (ancho - ancho1) / 2, pos_y, tam_fuente, WHITE);
+
+    if (dos_lineas == 1)
+    {
+        DrawText(linea2, (ancho - ancho2) / 2 + 2, pos_y + tam_fuente + separacion + 2, tam_fuente, BLACK);
+        DrawText(linea2, (ancho - ancho2) / 2, pos_y + tam_fuente + separacion, tam_fuente, WHITE);
+    }
+
+    // DIBUJAR LAS TRES RESPUESTAS (mismo estilo, color dorado)
+    Color color_resp = {255, 190, 50, 255};
+    char letras[3][2] = {"A", "B", "C"};
+
     for (int i = 0; i < 3; i++)
     {
         if (recursos.respuestas_pregunta[i].activo == 1 &&
             recursos.progreso.temp_espera_pregunta <= 0)
         {
+            Rectangle area = recursos.respuestas_pregunta[i].area_colision;
 
-            Rectangle area =
-                recursos.respuestas_pregunta[i].area_colision;
+            DrawRectangleRounded(area, 0.35f, 10, Fade(BLACK, 0.75f));
+            DrawRectangleRoundedLinesEx(area, 0.35f, 10, 7, Fade(color_resp, 0.25f));
+            DrawRectangleRoundedLinesEx(area, 0.35f, 10, 2, color_resp);
 
-            DrawRectangleRec(area, DARKBLUE);
-            DrawRectangleLinesEx(area, 3, WHITE);
+            // circulo con la letra de la opcion
+            Vector2 centro = {area.x + 30, area.y + area.height / 2};
+            DrawCircleV(centro, 17, color_resp);
+            DrawText(letras[i], (int)centro.x - MeasureText(letras[i], 22) / 2,
+                     (int)centro.y - 11, 22, BLACK);
 
-            DrawText(
-                pregunta.respuestas[i],
-                area.x + 15,
-                area.y + (area.height - 22) / 2,
-                22,
-                WHITE);
-
-            // recursos.progreso.temp_espera_pregunta <= 0
+            DrawText(pregunta.respuestas[i], (int)area.x + 58 + 2, (int)(area.y + (area.height - 22) / 2) + 2, 22, BLACK);
+            DrawText(pregunta.respuestas[i], (int)area.x + 58, (int)(area.y + (area.height - 22) / 2), 22, WHITE);
         }
     }
 }
@@ -180,20 +270,10 @@ void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
     // Aquiii se agrego un temporizador para que la respuestas salga despues de la pregunta
     recursos.progreso.temp_espera_pregunta = 3.0f;
 
-    int ancho_maximo = 0, ancho_rectangulo, ancho_texto, i;
+    int ancho_rectangulo;
 
-    // CALCULAR EL ANCHO DE LA RESPUESTA MAS LARGA
-    for (i = 0; i < 3; i++)
-    {
-        ancho_texto = MeasureText(pregunta.respuestas[i], 22);
-
-        if (ancho_texto > ancho_maximo)
-        {
-            ancho_maximo = ancho_texto;
-        }
-    }
-
-    ancho_rectangulo = ancho_maximo + 30;
+    // Cada respuesta entra desde la derecha en distinto momento (como el boceto)
+    int desfase[3] = {40, 330, 0};
 
     int zona_hud = 185;
     int alto_jugable = alto - zona_hud - 40;
@@ -201,7 +281,10 @@ void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
     // INICIALIZAR LAS TRES RESPUESTAS
     for (int i = 0; i < 3; i++)
     {
-        recursos.respuestas_pregunta[i].posicion.x = ancho;
+        // el rectangulo mide lo que mide su texto + circulo de la letra
+        ancho_rectangulo = MeasureText(pregunta.respuestas[i], 22) + 80;
+
+        recursos.respuestas_pregunta[i].posicion.x = ancho + desfase[i];
 
         recursos.respuestas_pregunta[i].posicion.y =
             zona_hud + (alto_jugable * i / 3) + 20;
@@ -328,24 +411,25 @@ void reiniciar_pregunta(sTrecur &recursos, int ancho, int alto)
 void d_desafio(sTrecur &recursos, pantalla_juego &pantalla, int ancho, int alto)
 {
     int i;
+    int tam_fuente = 24;
 
-    int ancho_texto = MeasureText(recursos.pregu_planet.pregunta, 26);
+    int ancho_texto = MeasureText(recursos.pregu_planet.pregunta, tam_fuente);
     int pos_x = (ancho - ancho_texto) / 2;
     int pos_y = 115;
 
-    DrawRectangleRounded(
-        {(float)pos_x - 20, (float)pos_y - 10, (float)ancho_texto + 40, 46.0f},
-        0.3f, 8, Fade(BLACK, 0.7f));
-    DrawRectangleRoundedLinesEx(
-        {(float)pos_x - 20, (float)pos_y - 10, (float)ancho_texto + 40, 46.0f},
-        0.3f, 8, 2, SKYBLUE);
+    // panel de la pregunta (igual que en las preguntas normales)
+    Rectangle panel = {(float)pos_x - 22, (float)pos_y - 10, (float)ancho_texto + 44, (float)tam_fuente + 20};
 
-    DrawText(
-        recursos.pregu_planet.pregunta,
-        pos_x,
-        pos_y,
-        26,
-        WHITE);
+    DrawRectangleRounded(panel, 0.35f, 10, Fade(BLACK, 0.75f));
+    DrawRectangleRoundedLinesEx(panel, 0.35f, 10, 7, Fade(SKYBLUE, 0.25f));
+    DrawRectangleRoundedLinesEx(panel, 0.35f, 10, 2, SKYBLUE);
+
+    DrawText(recursos.pregu_planet.pregunta, pos_x + 2, pos_y + 2, tam_fuente, BLACK);
+    DrawText(recursos.pregu_planet.pregunta, pos_x, pos_y, tam_fuente, WHITE);
+
+    // respuestas (planetas) con el mismo estilo dorado
+    Color color_resp = {255, 190, 50, 255};
+    char letras[3][2] = {"A", "B", "C"};
 
     for (i = 0; i < 3; i++)
     {
@@ -355,17 +439,19 @@ void d_desafio(sTrecur &recursos, pantalla_juego &pantalla, int ancho, int alto)
 
             Rectangle area = recursos.respuestas_desafio[i].area_colision;
 
-            DrawRectangleRec(area, DARKBLUE);
-            DrawRectangleLinesEx(area, 3, WHITE);
+            DrawRectangleRounded(area, 0.35f, 10, Fade(BLACK, 0.75f));
+            DrawRectangleRoundedLinesEx(area, 0.35f, 10, 7, Fade(color_resp, 0.25f));
+            DrawRectangleRoundedLinesEx(area, 0.35f, 10, 2, color_resp);
+
+            Vector2 centro = {area.x + 30, area.y + area.height / 2};
+            DrawCircleV(centro, 17, color_resp);
+            DrawText(letras[i], (int)centro.x - MeasureText(letras[i], 22) / 2,
+                     (int)centro.y - 11, 22, BLACK);
 
             const char *texto = recursos.nombres_planetas[planeta];
 
-            DrawText(
-                texto,
-                area.x + 10,
-                area.y + 15,
-                25,
-                WHITE);
+            DrawText(texto, (int)area.x + 58 + 2, (int)(area.y + (area.height - 22) / 2) + 2, 22, BLACK);
+            DrawText(texto, (int)area.x + 58, (int)(area.y + (area.height - 22) / 2), 22, WHITE);
         }
     }
 }
@@ -512,9 +598,17 @@ void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto)
     int zona_hud = 185;
     int alto_jugable = alto - zona_hud - 40;
 
+    int desfase[3] = {40, 330, 0};
+    int ancho_rectangulo;
+
     for (i = 0; i < 3; i++)
     {
-        recursos.respuestas_desafio[i].posicion.x = ancho;
+        int planeta = recursos.pregu_planet.respuestas[i];
+
+        // el rectangulo mide lo que mide el nombre + circulo de la letra
+        ancho_rectangulo = MeasureText(recursos.nombres_planetas[planeta], 22) + 80;
+
+        recursos.respuestas_desafio[i].posicion.x = ancho + desfase[i];
         recursos.respuestas_desafio[i].posicion.y = zona_hud + (alto_jugable * i / 3) + 20;
 
         recursos.respuestas_desafio[i].velo = 200.0f;
@@ -523,8 +617,8 @@ void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto)
             {
                 recursos.respuestas_desafio[i].posicion.x,
                 recursos.respuestas_desafio[i].posicion.y,
-                200,
-                60};
+                (float)ancho_rectangulo,
+                55};
 
         recursos.respuestas_desafio[i].activo = 1;
     }
@@ -600,4 +694,3 @@ void cargar_audio_pregunta(sTrecur &recursos, int id)
         }
     }
 }
-#endif
