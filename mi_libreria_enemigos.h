@@ -150,10 +150,10 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
                     recursos.enemigos[i].activo = true;
 
                     recursos.enemigos[i].area_colision = {
-                    recursos.enemigos[i].posicion.x + 5,
-                    recursos.enemigos[i].posicion.y + 5,
-                    110,
-                    110};
+                        recursos.enemigos[i].posicion.x + 5,
+                        recursos.enemigos[i].posicion.y + 5,
+                        110,
+                        110};
 
                     break;
                 }
@@ -235,7 +235,7 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
                 Rectangle choque = GetCollisionRec(recursos.enemigos[i].area_colision, recursos.nave.area_colision);
 
                 crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
-                PlaySound(recursos.sonidos.colision);    
+                PlaySound(recursos.sonidos.colision);
                 recursos.enemigos[i].activo = false;
 
                 if (recursos.progreso.vidas > 0)
@@ -292,13 +292,37 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
                 }
             }
         }
-    }
 
-    /*
-    if (recursos.progreso.vidas <= 0)
-    {
-        pantalla = gameover;
-    } */
+        // COLISION ENTRE PROYECTILES DE LA NAVE Y PROYECTILES ENEMIGOS
+        for (j = 0; j < 10; j++)
+        {
+            if (recursos.enemigos[i].pro_ene[j].activo == true)
+            {
+                for (k = 0; k < 5; k++)
+                {
+                    if (recursos.nave.pro_nave[k].activo == true)
+                    {
+                        if (CheckCollisionRecs(
+                                recursos.enemigos[i].pro_ene[j].area_colision,
+                                recursos.nave.pro_nave[k].area_colision))
+                        {
+                            Rectangle choque = GetCollisionRec(
+                                recursos.enemigos[i].pro_ene[j].area_colision,
+                                recursos.nave.pro_nave[k].area_colision);
+
+                            crear_explosion(
+                                choque.x + choque.width / 2,
+                                choque.y + choque.height / 2);
+                            PlaySound(recursos.sonidos.colision);
+
+                            recursos.enemigos[i].pro_ene[j].activo = false;
+                            recursos.nave.pro_nave[k].activo = false;
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 void crear_explosion(float x, float y)
@@ -497,7 +521,7 @@ void dis_pro_ene(sTrecur &recursos)
                                     15};
 
                             recursos.enemigos[i].pro_ene[j].activo = true;
-                            PlaySound(recursos.sonidos.pro_enemigos); 
+                            PlaySound(recursos.sonidos.pro_enemigos);
                             recursos.enemigos[i].temp_pro = 0;
 
                             break;

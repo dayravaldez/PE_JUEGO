@@ -208,7 +208,7 @@ void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
         recursos.respuestas_pregunta[i].posicion.y =
             zona_hud + (alto_jugable * i / 3) + 20;
 
-        recursos.respuestas_pregunta[i].velo = 300.0f;
+        recursos.respuestas_pregunta[i].velo = 200.0f;
 
         recursos.respuestas_pregunta[i].area_colision =
             {
@@ -506,7 +506,7 @@ void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto)
     int i;
 
     generar_respuestas_desafio(recursos);
-    
+
     PlaySound(recursos.sonidos.desafio);
 
     recursos.progreso.temp_espera_desafio = 3.0f;
@@ -519,7 +519,7 @@ void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto)
         recursos.respuestas_desafio[i].posicion.x = ancho;
         recursos.respuestas_desafio[i].posicion.y = zona_hud + (alto_jugable * i / 3) + 20;
 
-        recursos.respuestas_desafio[i].velo = 300.0f;
+        recursos.respuestas_desafio[i].velo = 200.0f;
 
         recursos.respuestas_desafio[i].area_colision =
             {
