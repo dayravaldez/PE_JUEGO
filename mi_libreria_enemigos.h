@@ -457,10 +457,34 @@ void dis_pro_ene(sTrecur &recursos)
                     {
                         if (recursos.enemigos[i].pro_ene[j].activo == false)
                         {
+                            float pico_x = 0;
+                            float pico_y = 52;
+
+                            switch (recursos.enemigos[i].tipo)
+                            {
+                            case ene_basico:
+                                pico_x = -7;
+                                pico_y = 52;
+                                break;
+
+                            case ene_resis:
+                                pico_x = -12;
+                                pico_y = 50;
+                                break;
+
+                            case ene_franco:
+                                pico_x = 2;
+                                pico_y = 55;
+                                break;
+
+                            default:
+                                break;
+                            }
+
                             recursos.enemigos[i].pro_ene[j].posicion =
                                 {
-                                    recursos.enemigos[i].posicion.x,
-                                    recursos.enemigos[i].posicion.y + 75};
+                                    recursos.enemigos[i].posicion.x + pico_x,
+                                    recursos.enemigos[i].posicion.y + pico_y};
 
                             recursos.enemigos[i].pro_ene[j].velo = 600 * recursos.dificultad_nivel;
 

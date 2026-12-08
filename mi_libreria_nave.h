@@ -127,7 +127,7 @@ void dis_pro_nave(sTrecur &recursos)
             {
                 if (recursos.nave.pro_nave[i].activo == false)
                 {
-                    recursos.nave.pro_nave[i].posicion = {recursos.nave.posicion.x + 150, recursos.nave.posicion.y + 65};
+                    recursos.nave.pro_nave[i].posicion = {recursos.nave.posicion.x + 145, recursos.nave.posicion.y + 67};
 
                     recursos.nave.pro_nave[i].area_colision = {recursos.nave.pro_nave[i].posicion.x, recursos.nave.pro_nave[i].posicion.y, 15, 15};
 
