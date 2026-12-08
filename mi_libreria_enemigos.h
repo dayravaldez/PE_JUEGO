@@ -255,12 +255,14 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
                     Rectangle choque = GetCollisionRec(recursos.enemigos[i].pro_ene[j].area_colision, recursos.nave.area_colision);
 
                     crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
+                    PlaySound(recursos.sonidos.colision);
 
                     recursos.enemigos[i].pro_ene[j].activo = false;
 
                     if (recursos.progreso.vidas > 0)
                     {
                         recursos.progreso.vidas--;
+                        PlaySound(recursos.sonidos.pierde_vida);
                     }
                 }
             }
@@ -277,6 +279,7 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
                         Rectangle choque = GetCollisionRec(recursos.nave.pro_nave[k].area_colision, recursos.enemigos[i].area_colision);
 
                         crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
+                        PlaySound(recursos.sonidos.colision);
 
                         recursos.nave.pro_nave[k].activo = false;
 
@@ -285,6 +288,8 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
                         if (recursos.enemigos[i].resistencia <= 0)
                         {
                             crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
+                            PlaySound(recursos.sonidos.colision);
+
                             recursos.enemigos[i].activo = false;
                             recursos.progreso.puntuacion += 10;
                             recursos.puntos_n[recursos.progreso.nivel_actual] += 10;

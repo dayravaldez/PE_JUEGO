@@ -688,8 +688,8 @@ void configurar_nivel(sTrecur &recursos)
         recursos.respuestas_pregunta[i].activo = 0;
     }
 
-    recursos.progreso.temp_nivel = 60.0;
-    recursos.progreso.temp_rest = 60.0;
+    recursos.progreso.temp_nivel = 80.0;
+    recursos.progreso.temp_rest = 80.0;
 
     for (int i = 0; i < 3; i++)
     {
@@ -702,3 +702,5 @@ void configurar_nivel(sTrecur &recursos)
         recursos.puntos_n[recursos.progreso.nivel_actual] = 0;
     }
 }
+
+
