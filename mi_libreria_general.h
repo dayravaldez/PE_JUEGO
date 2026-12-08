@@ -62,6 +62,21 @@ typedef struct
 typedef struct
 {
     Sound desafio;
+
+    Music fondo_menu;
+    Music fondo_juego;
+    Sound click_boton;
+    Sound colision;
+    Sound game_over;
+    Sound nivel_completado;
+    Sound pierde_vida;
+    Sound pro_enemigos;
+    Sound pro_nave;
+    Sound resp_correcta;
+    Sound resp_incorrecta;
+    Sound victoria;
+
+
 } sTsonido;
 
 typedef struct

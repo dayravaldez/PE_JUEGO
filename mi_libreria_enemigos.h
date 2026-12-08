@@ -235,12 +235,13 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
                 Rectangle choque = GetCollisionRec(recursos.enemigos[i].area_colision, recursos.nave.area_colision);
 
                 crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
-
+                PlaySound(recursos.sonidos.colision);    
                 recursos.enemigos[i].activo = false;
 
                 if (recursos.progreso.vidas > 0)
                 {
                     recursos.progreso.vidas--;
+                    PlaySound(recursos.sonidos.pierde_vida);
                 }
             }
         }
@@ -496,7 +497,7 @@ void dis_pro_ene(sTrecur &recursos)
                                     15};
 
                             recursos.enemigos[i].pro_ene[j].activo = true;
-
+                            PlaySound(recursos.sonidos.pro_enemigos); 
                             recursos.enemigos[i].temp_pro = 0;
 
                             break;

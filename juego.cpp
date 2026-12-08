@@ -11,6 +11,7 @@
 #include "mi_libreria_escenario.h"
 #include "mi_libreria_enemigos.h"
 #include "mi_libreria_preguntas.h"
+#include "mi_libreria_sonido.h" 
 
 // d = dibujar
 
@@ -46,6 +47,7 @@ int main()
     pantalla_juego pantalla = menu;
 
     cargar(recursos);
+    cargar_sonidos(recursos); 
 
     cargar_preguntas(recursos);
     configurar_nivel(recursos);
@@ -65,6 +67,8 @@ int main()
             recursos.salir_juego = true;
         }
     }
+
+    liberar_sonidos(recursos);
     CloseAudioDevice();
     CloseWindow();
 
@@ -73,6 +77,7 @@ int main()
 
 void dibujar(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 {
+    actualizar_musica(recursos, pantalla);
     BeginDrawing();
 
     ClearBackground(BLACK);
@@ -223,6 +228,11 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
+        if (sobre_comenzar || sobre_salir)
+        {
+            PlaySound(recursos.sonidos.click_boton); 
+        }
+
         if (sobre_comenzar)
         {
             if (recursos.progreso.nivel_actual != -1)
@@ -301,7 +311,7 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
 
     d_vidas(recursos, 25, 75);
 
-    const char *texto_menu = "PRESIONA ENTER PARA IR AL MENÚ";
+    const char *texto_menu = "PRESIONA ENTER PARA IR AL MENU";
     DrawText(texto_menu, (ancho - MeasureText(texto_menu, 22)) / 2, 15, 22, Fade(WHITE, 0.7f));
 
     const char *texto_nivel = TextFormat("NIVEL: %d", recursos.progreso.nivel_actual + 1);
@@ -426,6 +436,7 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
             // COMPROBAR SI SE DESBLOQUEO EL SIGUIENTE PLANETA
             if (recursos.progreso.nivel_actual != nivel_anterior)
             {
+                PlaySound(recursos.sonidos.nivel_completado);
                 configurar_nivel(recursos);
             }
             else
@@ -486,6 +497,7 @@ void d_victoria(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos
 
     if (d_boton_menu(recursos.imagenes.boton_victoria, ancho, (int)(alto * 0.78f)) == 1)
     {
+        PlaySound(recursos.sonidos.click_boton);
         recursos.progreso.vidas = 3;
         recursos.progreso.nivel_actual = -1;
         iniciar_nave(recursos, ancho, alto);
@@ -506,6 +518,7 @@ void d_gameover(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos
 
     if (d_boton_menu(recursos.imagenes.boton_gameover, ancho, (int)(alto * 0.78f)) == 1)
     {
+        PlaySound(recursos.sonidos.click_boton);
         recursos.progreso.vidas = 3;
         recursos.progreso.nivel_actual = -1;
         iniciar_nave(recursos, ancho, alto);
@@ -593,8 +606,7 @@ void seleccionar_planeta(sTrecur &recursos, pantalla_juego &pantalla)
             {
                 if (recursos.planteas.desblo[i])
                 {
-                    // recursos.progreso.nivel_actual = 8 - i;
-                    //  pantalla = juego;
+                    PlaySound(recursos.sonidos.click_boton);
                     recursos.progreso.nivel_actual = 7 - i;
                     configurar_nivel(recursos);
                 }

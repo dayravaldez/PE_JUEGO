@@ -41,9 +41,7 @@ void iniciar_nave(sTrecur &recursos, int ancho, int alto)
 
     recursos.nave.area_colision = {
     recursos.nave.posicion.x + 5,
-    recursos.nave.posicion.y + 5,
-    140,
-    140};
+    recursos.nave.posicion.y + 5, 140, 140};
 }
 
 void d_nave(sTrecur &recursos)
@@ -133,7 +131,7 @@ void dis_pro_nave(sTrecur &recursos)
 
                     recursos.nave.pro_nave[i].activo = true;
                     recursos.nave.temp_pro = 0;
-
+                    PlaySound(recursos.sonidos.pro_nave);
                     break;
                 }
             }
