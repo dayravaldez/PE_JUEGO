@@ -4,6 +4,8 @@
 #include "raylib.h"
 #include "mi_libreria_general.h"
 
+#define TAM_NAVE 100  
+
 Texture2D frames_nave[4];
 void iniciar_nave(sTrecur &recursos, int ancho, int alto);
 void d_nave(sTrecur &recursos);
@@ -39,9 +41,10 @@ void iniciar_nave(sTrecur &recursos, int ancho, int alto)
         recursos.nave.pro_nave[i].area_colision = {0, 0, 15, 15};
     }
 
-    recursos.nave.area_colision = {
+   recursos.nave.area_colision = {
     recursos.nave.posicion.x + 5,
-    recursos.nave.posicion.y + 5, 140, 140};
+    recursos.nave.posicion.y + 5,
+    TAM_NAVE - 10, TAM_NAVE - 10};
 }
 
 void d_nave(sTrecur &recursos)
@@ -51,7 +54,9 @@ void d_nave(sTrecur &recursos)
 
     Texture2D img = frames_nave[frame];
 
-    DrawTexturePro(img, {0, 0, (float)img.width, (float)img.height},{recursos.nave.posicion.x, recursos.nave.posicion.y, 150, 150}, {0, 0}, 0, WHITE);
+    DrawTexturePro(img, {0, 0, (float)img.width, (float)img.height},
+    {recursos.nave.posicion.x, recursos.nave.posicion.y, TAM_NAVE, TAM_NAVE},
+    {0, 0}, 0, WHITE);
 
     for (i = 0; i < 5; i++)
     {
@@ -91,9 +96,9 @@ void mover_nave(sTrecur &recursos, int ancho, int alto)
         recursos.nave.posicion.x = 0;
     }
 
-    if (recursos.nave.posicion.x + 150 > ancho)
+    if (recursos.nave.posicion.x + TAM_NAVE > ancho)
     {
-        recursos.nave.posicion.x = ancho - 150;
+        recursos.nave.posicion.x = ancho - TAM_NAVE;
     }
 
     if (recursos.nave.posicion.y < 175)
@@ -101,9 +106,9 @@ void mover_nave(sTrecur &recursos, int ancho, int alto)
         recursos.nave.posicion.y = 175;
     }
 
-    if (recursos.nave.posicion.y + 150 > alto)
+    if (recursos.nave.posicion.y + TAM_NAVE > alto)
     {
-        recursos.nave.posicion.y = alto - 150;
+        recursos.nave.posicion.y = alto - TAM_NAVE;
     }
 
     recursos.nave.area_colision.x = recursos.nave.posicion.x + 5;
@@ -121,11 +126,13 @@ void dis_pro_nave(sTrecur &recursos)
     {
         if (recursos.nave.temp_pro >= recursos.nave.iter_pro)
         {
-            for (i = 0; i < 5; i++)
+            for (i = 0; i < 5; i++) //corregir
             {
                 if (recursos.nave.pro_nave[i].activo == false)
                 {
-                    recursos.nave.pro_nave[i].posicion = {recursos.nave.posicion.x + 145, recursos.nave.posicion.y + 67};
+                    recursos.nave.pro_nave[i].posicion = {
+                    recursos.nave.posicion.x + TAM_NAVE * 0.97f,
+                    recursos.nave.posicion.y + TAM_NAVE * 0.45f};
 
                     recursos.nave.pro_nave[i].area_colision = {recursos.nave.pro_nave[i].posicion.x, recursos.nave.pro_nave[i].posicion.y, 15, 15};
 
