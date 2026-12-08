@@ -265,13 +265,13 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
                             {
                                 recursos.progreso.puntuacion += 10;
                                 recursos.progreso.preguntas_correctas++;
-                                PlaySound(recursos.sonidos.resp_correcta);     
+                                PlaySound(recursos.sonidos.resp_correcta);
                             }
                             else
                             {
                                 recursos.progreso.puntuacion -= 10;
                                 recursos.progreso.vidas--;
-                                PlaySound(recursos.sonidos.resp_incorrecta);   // <-- nuevo
+                                PlaySound(recursos.sonidos.resp_incorrecta); // <-- nuevo
                                 PlaySound(recursos.sonidos.pierde_vida);
                             }
 
@@ -599,6 +599,7 @@ void cargar_audio_pregunta(sTrecur &recursos, int id)
 
         if (IsSoundValid(recursos.audio_pregunta))
         {
+            SetSoundVolume(recursos.audio_pregunta, 1.0);
             recursos.audio_cargado = 1;
             PlaySound(recursos.audio_pregunta);
         }

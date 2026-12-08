@@ -114,7 +114,7 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
                     case ene_basico:
                         recursos.enemigos[i].velo = 350 * recursos.dificultad_nivel;
                         recursos.enemigos[i].resistencia = 1;
-                        recursos.enemigos[i].iter_pro = 1.0;
+                        recursos.enemigos[i].iter_pro = 2.0;
                         break;
 
                     case ene_rapido:
@@ -133,7 +133,7 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 
                     case ene_resis:
                         recursos.enemigos[i].velo = 420 * recursos.dificultad_nivel;
-                        recursos.enemigos[i].resistencia = 3;
+                        recursos.enemigos[i].resistencia = 2;
                         recursos.enemigos[i].iter_pro = 2.0;
 
                         break;
