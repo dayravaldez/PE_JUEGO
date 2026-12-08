@@ -204,4 +204,68 @@ typedef struct
 
 } sTrecur;
 
+void actualizar_puntuacion(sTrecur &recursos);
+void sumar_puntos(sTrecur &recursos, int puntos);
+void restar_puntos(sTrecur &recursos, int puntos);
+void reiniciar_puntos_nivel(sTrecur &recursos);
+
+void actualizar_puntuacion(sTrecur &recursos)
+{
+    int total = 0;
+
+    for (int k = 0; k < 8; k++)
+    {
+        total += recursos.puntos_n[k];
+    }
+
+    recursos.progreso.puntuacion = total;
+}
+
+void sumar_puntos(sTrecur &recursos, int puntos)
+{
+    int n = recursos.progreso.nivel_actual;
+
+    if (n >= 0)
+    {
+        if(n<8)
+        {
+            recursos.puntos_n[n] += puntos;
+            actualizar_puntuacion(recursos);
+        }
+    }
+}
+
+void restar_puntos(sTrecur &recursos, int puntos)
+{
+    int n = recursos.progreso.nivel_actual;
+
+    if (n >= 0)
+    {
+        if(n<8)
+        {
+            recursos.puntos_n[n] -= puntos;
+
+            if (recursos.puntos_n[n] < 0)
+            {
+                recursos.puntos_n[n] = 0;
+            }
+
+            actualizar_puntuacion(recursos);
+        }
+    }
+}
+
+void reiniciar_puntos_nivel(sTrecur &recursos)
+{
+    int n = recursos.progreso.nivel_actual;
+
+    if (n >= 0)
+    {
+        if(n<8)
+        {
+            recursos.puntos_n[n] = 0;
+            actualizar_puntuacion(recursos);
+        }
+    }
+}
 #endif

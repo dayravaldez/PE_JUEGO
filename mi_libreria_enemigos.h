@@ -291,8 +291,7 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
                             PlaySound(recursos.sonidos.colision);
 
                             recursos.enemigos[i].activo = false;
-                            recursos.progreso.puntuacion += 10;
-                            recursos.puntos_n[recursos.progreso.nivel_actual] += 10;
+                            sumar_puntos(recursos, 10);
                         }
                     }
                 }

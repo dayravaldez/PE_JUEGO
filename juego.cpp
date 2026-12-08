@@ -241,6 +241,7 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
         {
             if (recursos.progreso.nivel_actual != -1)
             {
+                reiniciar_puntos_nivel(recursos);
                 pantalla = juego;
             }
         }
@@ -442,6 +443,7 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
             {
                 PlaySound(recursos.sonidos.nivel_completado);
                 configurar_nivel(recursos);
+                reiniciar_puntos_nivel(recursos);
             }
             else
             {

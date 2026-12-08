@@ -261,17 +261,13 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
 
                             if (i == pregunta.respuesta_correcta)
                             {
-                                recursos.progreso.puntuacion += 10;
-                                recursos.puntos_n[recursos.progreso.nivel_actual] += 10;
+                                sumar_puntos(recursos, 10);
                                 recursos.progreso.preguntas_correctas++;
                                 PlaySound(recursos.sonidos.resp_correcta);
                             }
                             else
                             {
-                                if (recursos.progreso.puntuacion != 0)
-                                {
-                                    recursos.progreso.puntuacion -= 10;
-                                }
+                                restar_puntos(recursos, 10);
                                 recursos.progreso.vidas--;
                                 PlaySound(recursos.sonidos.resp_incorrecta); // <-- nuevo
                                 PlaySound(recursos.sonidos.pierde_vida);
@@ -312,10 +308,7 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
                 {
                     if (respuesta_salio == 1)
                     {
-                        if (recursos.progreso.puntuacion != 0)
-                        {
-                            recursos.progreso.puntuacion -= 10;
-                        }
+                        restar_puntos(recursos, 10);
                         recursos.progreso.preguntas_completadas++;
                         recursos.progreso.temp_espera_pregunta = 10.0;
                     }
