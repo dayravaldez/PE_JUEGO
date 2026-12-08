@@ -155,9 +155,9 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
                 area.y + (area.height - 22) / 2,
                 22,
                 WHITE);
-            }
         }
     }
+    
 }
 
 void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)

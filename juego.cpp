@@ -56,9 +56,14 @@ int main()
 
     iniciar_areas_menu(recursos.areas, ancho, alto);
 
-    while (!WindowShouldClose())
+    while (recursos.salir_juego == false)
     {
         dibujar(pantalla, ancho, alto, recursos);
+
+        if (WindowShouldClose())
+        {
+            recursos.salir_juego = true;
+        }
     }
     CloseAudioDevice();
     CloseWindow();
@@ -132,7 +137,10 @@ void cargar(sTrecur &recursos)
     recursos.imagenes.ene_resis = LoadTexture("imagenes/ene_resis.png");
     recursos.imagenes.ene_roca = LoadTexture("imagenes/ene_roca.png");
 
-    recursos.imagenes.boton = LoadTexture("imagenes/boton_comenzar.png");
+    recursos.imagenes.boton_comenzar[0] = LoadTexture("imagenes/boton_comenzar.png");
+    recursos.imagenes.boton_comenzar[1] = LoadTexture("imagenes/boton_comenzar_sel.png");
+    recursos.imagenes.boton_salir[0] = LoadTexture("imagenes/boton_salir.png");
+    recursos.imagenes.boton_salir[1] = LoadTexture("imagenes/boton_salir_sel.png");
     recursos.imagenes.boton_victoria[0] = LoadTexture("imagenes/boton_victoria.png");
     recursos.imagenes.boton_victoria[1] = LoadTexture("imagenes/boton_victoria_sel.png");
     recursos.imagenes.boton_gameover[0] = LoadTexture("imagenes/boton_gameover.png");
@@ -172,6 +180,7 @@ void cargar(sTrecur &recursos)
         recursos.respuestas_desafio[i].activo = 0;
     }
     recursos.audio_cargado = 0;
+    recursos.salir_juego = false;
 }
 
 void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
@@ -180,21 +189,36 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
     d_planetas(recursos);
     seleccionar_planeta(recursos, pantalla);
 
-    DrawTexturePro(recursos.imagenes.boton,
-                   {0, 0, (float)recursos.imagenes.boton.width, (float)recursos.imagenes.boton.height},
+    Vector2 mouse = GetMousePosition();
+    int sobre_comenzar = CheckCollisionPointRec(mouse, recursos.areas.comenzar);
+    int sobre_salir = CheckCollisionPointRec(mouse, recursos.areas.salir);
+
+    Texture2D img_comenzar = recursos.imagenes.boton_comenzar[sobre_comenzar];
+    Texture2D img_salir = recursos.imagenes.boton_salir[sobre_salir];
+
+    DrawTexturePro(img_comenzar,
+                   {0, 0, (float)img_comenzar.width, (float)img_comenzar.height},
                    recursos.areas.comenzar,
+                   {0, 0}, 0, WHITE);
+
+    DrawTexturePro(img_salir,
+                   {0, 0, (float)img_salir.width, (float)img_salir.height},
+                   recursos.areas.salir,
                    {0, 0}, 0, WHITE);
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
-        Vector2 mouse = GetMousePosition();
-
-        if (CheckCollisionPointRec(mouse, recursos.areas.comenzar))
+        if (sobre_comenzar)
         {
             if (recursos.progreso.nivel_actual != -1)
             {
                 pantalla = juego;
             }
+        }
+
+        if (sobre_salir)
+        {
+            recursos.salir_juego = true;
         }
     }
 }
@@ -443,7 +467,8 @@ void iniciar_areas_menu(sTboton &areas, int ancho, int alto)
 {
     float y = alto * 0.50f;
 
-    areas.comenzar = {ancho / 2.0f - 100, (float)(alto - 150), 200, 60};
+    areas.comenzar = {ancho / 2.0f - 220, (float)(alto - 150), 200, 60};
+    areas.salir    = {ancho / 2.0f + 20,  (float)(alto - 150), 200, 60};
 
     // Planetas en orden desde el Sol
     areas.planetas[0] = {{ancho * 0.19f, y - 15}, 25}; // Mercurio
