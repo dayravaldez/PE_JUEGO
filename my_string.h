@@ -1,7 +1,7 @@
-// PROPIETARIO :
-// my_string.h
-// FECHA. 24 DE NOVIEMBRE 2026
-// ULTIMA MODF: 15 DE NOVIEMBRE 2026
+// DAYRA VALDEZ MORALES: 379231
+// PAOLA BERENICE HIGUERA SANTIAGO: 382774
+// JUEGO PROYECTO FINAL
+//my_string.h
 
 #include <stdio.h>
 #include <stdlib.h>

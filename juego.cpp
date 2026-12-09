@@ -1,6 +1,7 @@
 // DAYRA VALDEZ MORALES: 379231
 // PAOLA BERENICE HIGUERA SANTIAGO: 382774
 // JUEGO PROYECTO FINAL
+//juego.cpp
 
 #include <stdio.h>
 #include <stdlib.h>

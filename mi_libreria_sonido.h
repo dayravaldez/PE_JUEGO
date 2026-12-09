@@ -1,3 +1,8 @@
+// DAYRA VALDEZ MORALES: 379231
+// PAOLA BERENICE HIGUERA SANTIAGO: 382774
+// JUEGO PROYECTO FINAL
+//mi_libreria_sonido.h
+
 #include "raylib.h"
 #include "mi_libreria_general.h"
 
