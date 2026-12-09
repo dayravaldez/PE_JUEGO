@@ -9,7 +9,6 @@ void cargar_sonidos(sTrecur &recursos)
 {
     recursos.sonidos.fondo_menu = LoadMusicStream("sonido/fondo_menu.mp3");
     recursos.sonidos.fondo_juego = LoadMusicStream("sonido/fondo_juego.mp3");
-
     recursos.sonidos.click_boton = LoadSound("sonido/click_boton.wav");
     recursos.sonidos.colision = LoadSound("sonido/colision.wav");
     recursos.sonidos.game_over = LoadSound("sonido/game_over.wav");
@@ -21,7 +20,6 @@ void cargar_sonidos(sTrecur &recursos)
     recursos.sonidos.resp_incorrecta = LoadSound("sonido/resp_incorrecta.mp3");
     recursos.sonidos.victoria = LoadSound("sonido/victoria.wav");
 
-    // volumenes (0.0 a 1.0), ajustalos a tu gusto
     SetMusicVolume(recursos.sonidos.fondo_menu, 0.5f);
     SetSoundVolume(recursos.sonidos.pro_enemigos, 0.4f);
     SetSoundVolume(recursos.sonidos.pro_nave, 0.4f);
@@ -29,7 +27,6 @@ void cargar_sonidos(sTrecur &recursos)
     SetSoundVolume(recursos.sonidos.colision, 0.5);
 }
 
-// Se llama UNA vez por frame. Cambia la musica cuando cambia la pantalla
 void actualizar_musica(sTrecur &recursos, pantalla_juego pantalla)
 {
     static int anterior = -1;
@@ -40,27 +37,38 @@ void actualizar_musica(sTrecur &recursos, pantalla_juego pantalla)
         StopMusicStream(recursos.sonidos.fondo_menu);
         StopMusicStream(recursos.sonidos.fondo_juego);
 
-        // si salimos de la partida, se corta el audio de la pregunta
-        if (pantalla != juego && recursos.audio_cargado == 1)
+        if (pantalla != juego)
         {
-            StopSound(recursos.audio_pregunta);
+            if (recursos.audio_cargado)
+            {
+                StopSound(recursos.audio_pregunta);
+            }
         }
 
         if (pantalla == menu)
         {
             PlayMusicStream(recursos.sonidos.fondo_menu);
         }
-        else if (pantalla == juego)
+        else
         {
-            PlayMusicStream(recursos.sonidos.fondo_juego);
-        }
-        else if (pantalla == victoria)
-        {
-            PlaySound(recursos.sonidos.victoria);
-        }
-        else if (pantalla == gameover)
-        {
-            PlaySound(recursos.sonidos.game_over);
+            if (pantalla == juego)
+            {
+                PlayMusicStream(recursos.sonidos.fondo_juego);
+            }
+            else
+            {
+                if (pantalla == victoria)
+                {
+                    PlaySound(recursos.sonidos.victoria);
+                }
+                else
+                {
+                    if (pantalla == gameover)
+                    {
+                        PlaySound(recursos.sonidos.game_over);
+                    }
+                }
+            }
         }
 
         anterior = (int)pantalla;
@@ -73,12 +81,14 @@ void actualizar_musica(sTrecur &recursos, pantalla_juego pantalla)
 
     if (pantalla == juego)
     {
-        // si suena la pregunta, la musica baja para que se escuche bien
         float objetivo = 0.35f;
 
-        if (recursos.audio_cargado == 1 && IsSoundPlaying(recursos.audio_pregunta))
+        if (recursos.audio_cargado)
         {
-            objetivo = 0.08f;
+            if (IsSoundPlaying(recursos.audio_pregunta))
+            {
+                objetivo = 0.08f;
+            }
         }
 
         volumen_juego += (objetivo - volumen_juego) * 0.1f;
@@ -104,7 +114,7 @@ void liberar_sonidos(sTrecur &recursos)
     UnloadSound(recursos.sonidos.victoria);
     UnloadSound(recursos.sonidos.desafio);
 
-    if (recursos.audio_cargado == 1)
+    if (recursos.audio_cargado)
     {
         UnloadSound(recursos.audio_pregunta);
         recursos.audio_cargado = 0;

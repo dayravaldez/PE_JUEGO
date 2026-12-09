@@ -1,10 +1,7 @@
-#ifndef NAVE_LIBRERIA_H
-#define NAVE_LIBRERIA_H
-
 #include "raylib.h"
 #include "mi_libreria_general.h"
 
-#define TAM_NAVE 100  
+#define TAM_NAVE 100
 
 Texture2D frames_nave[4];
 void iniciar_nave(sTrecur &recursos, int ancho, int alto);
@@ -37,14 +34,10 @@ void iniciar_nave(sTrecur &recursos, int ancho, int alto)
     {
         recursos.nave.pro_nave[i].activo = false;
         recursos.nave.pro_nave[i].velo = 980;
-
         recursos.nave.pro_nave[i].area_colision = {0, 0, 15, 15};
     }
 
-   recursos.nave.area_colision = {
-    recursos.nave.posicion.x + 5,
-    recursos.nave.posicion.y + 5,
-    TAM_NAVE - 10, TAM_NAVE - 10};
+    recursos.nave.area_colision = {recursos.nave.posicion.x + 5, recursos.nave.posicion.y + 5, TAM_NAVE - 10, TAM_NAVE - 10};
 }
 
 void d_nave(sTrecur &recursos)
@@ -55,14 +48,13 @@ void d_nave(sTrecur &recursos)
     Texture2D img = frames_nave[frame];
 
     DrawTexturePro(img, {0, 0, (float)img.width, (float)img.height},
-    {recursos.nave.posicion.x, recursos.nave.posicion.y, TAM_NAVE, TAM_NAVE},
-    {0, 0}, 0, WHITE);
+                   {recursos.nave.posicion.x, recursos.nave.posicion.y, TAM_NAVE, TAM_NAVE}, {0, 0}, 0, WHITE);
 
     for (i = 0; i < 5; i++)
     {
         if (recursos.nave.pro_nave[i].activo == true)
         {
-            DrawRectangleRec(recursos.nave.pro_nave[i].area_colision,YELLOW);
+            DrawRectangleRec(recursos.nave.pro_nave[i].area_colision, YELLOW);
         }
     }
 }
@@ -91,7 +83,7 @@ void mover_nave(sTrecur &recursos, int ancho, int alto)
         recursos.nave.posicion.y += recursos.nave.velo * tiempo;
     }
 
-     if (recursos.nave.posicion.x < 0)
+    if (recursos.nave.posicion.x < 0)
     {
         recursos.nave.posicion.x = 0;
     }
@@ -126,15 +118,15 @@ void dis_pro_nave(sTrecur &recursos)
     {
         if (recursos.nave.temp_pro >= recursos.nave.iter_pro)
         {
-            for (i = 0; i < 5; i++) //corregir
+            for (i = 0; i < 5; i++)
             {
                 if (recursos.nave.pro_nave[i].activo == false)
                 {
-                    recursos.nave.pro_nave[i].posicion = {
-                    recursos.nave.posicion.x + TAM_NAVE * 0.97f,
-                    recursos.nave.posicion.y + TAM_NAVE * 0.45f};
+                    recursos.nave.pro_nave[i].posicion = {recursos.nave.posicion.x + TAM_NAVE * 0.97f,
+                                                          recursos.nave.posicion.y + TAM_NAVE * 0.45f};
 
-                    recursos.nave.pro_nave[i].area_colision = {recursos.nave.pro_nave[i].posicion.x, recursos.nave.pro_nave[i].posicion.y, 15, 15};
+                    recursos.nave.pro_nave[i].area_colision = {recursos.nave.pro_nave[i].posicion.x,
+                                                               recursos.nave.pro_nave[i].posicion.y, 15, 15};
 
                     recursos.nave.pro_nave[i].activo = true;
                     recursos.nave.temp_pro = 0;
@@ -166,5 +158,3 @@ void move_pro_nave(sTrecur &recursos, int ancho)
         }
     }
 }
-
-#endif

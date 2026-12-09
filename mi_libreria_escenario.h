@@ -1,6 +1,3 @@
-#ifndef ESCENARIO_LIBRERIA_H
-#define ESCENARIO_LIBRERIA_H
-
 #include "raylib.h"
 #include "mi_libreria_general.h"
 
@@ -12,7 +9,6 @@ void d_escenario(sTrecur &recursos, int ancho, int alto);
 void iniciar_escenario(sTrecur &recursos, int nivel)
 {
     recursos.escenario.despla = 0;
-
     configurar_escenario(recursos, nivel);
     recursos.escenario.fondo = recursos.imagenes.juego;
 }
@@ -77,11 +73,9 @@ void d_escenario(sTrecur &recursos, int ancho, int alto)
         desplazamiento -= ancho;
     }
 
-    DrawTexturePro( recursos.escenario.fondo,  {0, 0, (float)recursos.escenario.fondo.width, (float)recursos.escenario.fondo.height}, {-desplazamiento, 0, (float)ancho, (float)alto},
-        {0, 0}, 0,WHITE);
+    DrawTexturePro(recursos.escenario.fondo, {0, 0, (float)recursos.escenario.fondo.width, (float)recursos.escenario.fondo.height}, {-desplazamiento, 0, (float)ancho, (float)alto},
+                   {0, 0}, 0, WHITE);
 
-    DrawTexturePro( recursos.escenario.fondo, {0, 0, (float)recursos.escenario.fondo.width, (float)recursos.escenario.fondo.height},{ancho - desplazamiento, 0, (float)ancho, (float)alto},
-        {0, 0}, 0, WHITE);
+    DrawTexturePro(recursos.escenario.fondo, {0, 0, (float)recursos.escenario.fondo.width, (float)recursos.escenario.fondo.height}, {ancho - desplazamiento, 0, (float)ancho, (float)alto},
+                   {0, 0}, 0, WHITE);
 }
-
-#endif

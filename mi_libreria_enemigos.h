@@ -1,6 +1,3 @@
-#ifndef ENEMIGOS_LIBRERIA_H
-#define ENEMIGOS_LIBRERIA_H
-
 #include <math.h>
 #include <stdlib.h>
 #include "raylib.h"
@@ -21,9 +18,9 @@ struct sTparticula
 
 sTparticula particulas[MAX_PARTICULAS];
 Vector2 onda_pos = {0, 0};
-float onda_t = 0;   // 0 = apagada, mayor a 0 = expandiendose
-float destello = 0; // brillo blanco de la pantalla
-float temblor = 0;  // tiempo que falta de temblor
+float onda_t = 0; // 0 = apagada, mayor a 0 = expandiendose
+float destello = 0;
+float temblor = 0;
 
 void iniciar_enemigos(sTrecur &recursos);
 void generar_enemigo(sTrecur &recursos, int ancho, int alto);
@@ -68,7 +65,6 @@ void iniciar_enemigos(sTrecur &recursos)
 
 void generar_enemigo(sTrecur &recursos, int ancho, int alto)
 {
-
     float tiempo = GetFrameTime();
 
     recursos.temp_gene += tiempo;
@@ -81,7 +77,6 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
         {
             if (recursos.enemigos[i].activo == false)
             {
-
                 int zona_hud = 175;
                 int pos_y = zona_hud + rand() % (alto - zona_hud - 140);
                 int esp_dispo = 1;
@@ -101,9 +96,8 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
                     }
                 }
 
-                if (esp_dispo == 1)
+                if (esp_dispo)
                 {
-
                     recursos.enemigos[i].posicion.x = ancho + 150;
 
                     recursos.enemigos[i].posicion.y = pos_y;
@@ -121,40 +115,29 @@ void generar_enemigo(sTrecur &recursos, int ancho, int alto)
                         recursos.enemigos[i].velo = 550 * recursos.dificultad_nivel;
                         recursos.enemigos[i].resistencia = 1;
                         recursos.enemigos[i].iter_pro = 0.0;
-
                         break;
 
                     case ene_roca:
                         recursos.enemigos[i].velo = 250 * recursos.dificultad_nivel;
                         recursos.enemigos[i].resistencia = 2;
                         recursos.enemigos[i].iter_pro = 0.0;
-
                         break;
 
                     case ene_resis:
                         recursos.enemigos[i].velo = 420 * recursos.dificultad_nivel;
                         recursos.enemigos[i].resistencia = 2;
                         recursos.enemigos[i].iter_pro = 2.0;
-
                         break;
 
                     case ene_franco:
                         recursos.enemigos[i].velo = 350 * recursos.dificultad_nivel;
                         recursos.enemigos[i].resistencia = 2;
                         recursos.enemigos[i].iter_pro = 1.5;
-
                         break;
                     }
                     recursos.enemigos[i].temp_pro = 0;
-
                     recursos.enemigos[i].activo = true;
-
-                    recursos.enemigos[i].area_colision = {
-                        recursos.enemigos[i].posicion.x + 5,
-                        recursos.enemigos[i].posicion.y + 5,
-                        110,
-                        110};
-
+                    recursos.enemigos[i].area_colision = {recursos.enemigos[i].posicion.x + 5, recursos.enemigos[i].posicion.y + 5, 110, 110};
                     break;
                 }
             }
@@ -171,7 +154,6 @@ void mover_enemigos(sTrecur &recursos)
         if (recursos.enemigos[i].activo == true)
         {
             recursos.enemigos[i].posicion.x -= recursos.enemigos[i].velo * tiempo;
-
             recursos.enemigos[i].area_colision.x = recursos.enemigos[i].posicion.x + 5;
             recursos.enemigos[i].area_colision.y = recursos.enemigos[i].posicion.y + 5;
 
@@ -217,7 +199,8 @@ void d_enemigos(sTrecur &recursos)
                 continue;
             }
 
-            DrawTexturePro(imagen, {0, 0, (float)imagen.width, (float)imagen.height}, {recursos.enemigos[i].posicion.x, recursos.enemigos[i].posicion.y, 120, 120}, {0, 0}, 0, WHITE);
+            DrawTexturePro(imagen, {0, 0, (float)imagen.width, (float)imagen.height},
+                           {recursos.enemigos[i].posicion.x, recursos.enemigos[i].posicion.y, 120, 120}, {0, 0}, 0, WHITE);
         }
     }
 }
@@ -231,7 +214,6 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
         {
             if (CheckCollisionRecs(recursos.enemigos[i].area_colision, recursos.nave.area_colision))
             {
-                // el choque se dibuja en el centro de la zona donde se tocan
                 Rectangle choque = GetCollisionRec(recursos.enemigos[i].area_colision, recursos.nave.area_colision);
 
                 crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
@@ -298,7 +280,6 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
             }
         }
 
-        // COLISION ENTRE PROYECTILES DE LA NAVE Y PROYECTILES ENEMIGOS
         for (j = 0; j < 10; j++)
         {
             if (recursos.enemigos[i].pro_ene[j].activo == true)
@@ -307,17 +288,11 @@ void detectar_colisiones(sTrecur &recursos, pantalla_juego &pantalla)
                 {
                     if (recursos.nave.pro_nave[k].activo == true)
                     {
-                        if (CheckCollisionRecs(
-                                recursos.enemigos[i].pro_ene[j].area_colision,
-                                recursos.nave.pro_nave[k].area_colision))
+                        if (CheckCollisionRecs(recursos.enemigos[i].pro_ene[j].area_colision, recursos.nave.pro_nave[k].area_colision))
                         {
-                            Rectangle choque = GetCollisionRec(
-                                recursos.enemigos[i].pro_ene[j].area_colision,
-                                recursos.nave.pro_nave[k].area_colision);
+                            Rectangle choque = GetCollisionRec(recursos.enemigos[i].pro_ene[j].area_colision, recursos.nave.pro_nave[k].area_colision);
 
-                            crear_explosion(
-                                choque.x + choque.width / 2,
-                                choque.y + choque.height / 2);
+                            crear_explosion(choque.x + choque.width / 2, choque.y + choque.height / 2);
                             PlaySound(recursos.sonidos.colision);
 
                             recursos.enemigos[i].pro_ene[j].activo = false;
@@ -341,8 +316,13 @@ void crear_explosion(float x, float y)
 
     int creadas = 0;
 
-    for (int i = 0; i < MAX_PARTICULAS && creadas < 60; i++)
+    for (int i = 0; i < MAX_PARTICULAS; i++)
     {
+        if (creadas == 60)
+        {
+            break;
+        }
+
         if (particulas[i].activa == false)
         {
             float angulo = GetRandomValue(0, 359) * DEG2RAD;
@@ -376,8 +356,6 @@ void actualizar_particulas()
         {
             particulas[i].pos.x += particulas[i].vel.x * tiempo;
             particulas[i].pos.y += particulas[i].vel.y * tiempo;
-
-            // se frenan poco a poco
             particulas[i].vel.x *= (1.0f - 2.0f * tiempo);
             particulas[i].vel.y *= (1.0f - 2.0f * tiempo);
 
@@ -418,16 +396,13 @@ void actualizar_particulas()
     }
 }
 
-// Devuelve cuanto se mueve la pantalla en este momento (0,0 si no hay temblor)
 Vector2 obtener_temblor()
 {
     Vector2 mov = {0, 0};
 
     if (temblor > 0)
     {
-        // la fuerza baja poco a poco hasta que termina el temblor
         float fuerza = 10.0f * (temblor / 0.35f);
-
         mov.x = (float)GetRandomValue(-100, 100) / 100.0f * fuerza;
         mov.y = (float)GetRandomValue(-100, 100) / 100.0f * fuerza;
     }
@@ -437,7 +412,6 @@ Vector2 obtener_temblor()
 
 void d_particulas()
 {
-    // anillo de onda expansiva
     if (onda_t > 0)
     {
         float avance = onda_t / 0.4f;
@@ -445,15 +419,12 @@ void d_particulas()
         DrawCircleLines(onda_pos.x, onda_pos.y, 14 + avance * 100, Fade({255, 202, 2, 255}, 1.0f - avance));
     }
 
-    // cuadritos de la explosion
     for (int i = 0; i < MAX_PARTICULAS; i++)
     {
         if (particulas[i].activa)
         {
             float vida = particulas[i].vida / particulas[i].vida_max;
             int lado = (int)(particulas[i].tam * (0.4f + 0.6f * vida));
-
-            // se ajusta a una cuadricula de 4 px para que se vea pixelado
             int px = ((int)particulas[i].pos.x / 4) * 4;
             int py = ((int)particulas[i].pos.y / 4) * 4;
 
@@ -461,7 +432,6 @@ void d_particulas()
         }
     }
 
-    // destello blanco (un poco mas grande que la pantalla para que el temblor no deje bordes)
     if (destello > 0)
     {
         DrawRectangle(-20, -20, GetScreenWidth() + 40, GetScreenHeight() + 40, Fade(WHITE, destello * 0.5f));
@@ -511,19 +481,13 @@ void dis_pro_ene(sTrecur &recursos)
                                 break;
                             }
 
-                            recursos.enemigos[i].pro_ene[j].posicion =
-                                {
-                                    recursos.enemigos[i].posicion.x + pico_x,
-                                    recursos.enemigos[i].posicion.y + pico_y};
+                            recursos.enemigos[i].pro_ene[j].posicion = {recursos.enemigos[i].posicion.x + pico_x,
+                                                                        recursos.enemigos[i].posicion.y + pico_y};
 
                             recursos.enemigos[i].pro_ene[j].velo = 600 * recursos.dificultad_nivel;
 
-                            recursos.enemigos[i].pro_ene[j].area_colision =
-                                {
-                                    recursos.enemigos[i].pro_ene[j].posicion.x,
-                                    recursos.enemigos[i].pro_ene[j].posicion.y,
-                                    15,
-                                    15};
+                            recursos.enemigos[i].pro_ene[j].area_colision = {recursos.enemigos[i].pro_ene[j].posicion.x,
+                                                                             recursos.enemigos[i].pro_ene[j].posicion.y, 15, 15};
 
                             recursos.enemigos[i].pro_ene[j].activo = true;
                             PlaySound(recursos.sonidos.pro_enemigos);
@@ -567,7 +531,6 @@ void mover_proye_ene(sTrecur &recursos)
 
 void d_pro_ene(sTrecur &recursos)
 {
-
     int i, j;
 
     for (i = 0; i < MAX_ENEMIGOS; i++)
@@ -576,11 +539,8 @@ void d_pro_ene(sTrecur &recursos)
         {
             if (recursos.enemigos[i].pro_ene[j].activo == true)
             {
-                DrawRectangleRec(
-                    recursos.enemigos[i].pro_ene[j].area_colision, RED);
+                DrawRectangleRec(recursos.enemigos[i].pro_ene[j].area_colision, RED);
             }
         }
     }
 }
-
-#endif

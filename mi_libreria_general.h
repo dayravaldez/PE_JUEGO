@@ -1,11 +1,5 @@
-// PROPIETARIO : VALDEZ MORALES DAYRA
-// mi_libreria_juego.h
-// FECHA. 16 DE NOVIEMBRE 2026
-// ULTIMA MODF: 16 DE NOVIEMBRE 2026
-
-#ifndef JUEGO_H
-#define JUEGO_H
-
+#ifndef MI_LIBRERIA_GENERAL_H
+#define MI_LIBRERIA_GENERAL_H
 #define MAX_ENEMIGOS 20
 
 typedef enum
@@ -130,7 +124,6 @@ typedef struct
 
 typedef struct
 {
-
     sTcirculo sol;
     sTcirculo planetas[8];
     Rectangle comenzar;
@@ -269,4 +262,5 @@ void reiniciar_puntos_nivel(sTrecur &recursos)
         }
     }
 }
+
 #endif

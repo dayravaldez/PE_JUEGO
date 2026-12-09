@@ -1,6 +1,3 @@
-#include "raylib.h"
-#include "mi_libreria_general.h"
-
 #define MAX_PREGUNTAS 6
 #define MAX_NIVELES 8
 
@@ -19,7 +16,6 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto);
 void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto);
 void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla);
 void reiniciar_pregunta(sTrecur &recursos, int ancho, int alto);
-
 void d_desafio(sTrecur &recursos, pantalla_juego &pantalla, int ancho, int alto);
 void generar_respuestas_desafio(sTrecur &recursos);
 void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla);
@@ -34,7 +30,6 @@ void cargar_preguntas(sTrecur &recursos)
     int total, correcta, i, j, k;
     if (archivo)
     {
-
         char pregunta[256];
         char respuesta[100];
 
@@ -108,7 +103,6 @@ sTpregunta obtener_pregunta(sTrecur &recursos, int numero)
     return recursos.preguntas[recursos.progreso.nivel_actual][indice];
 }
 
-// Parte la pregunta en dos renglones cortando en el espacio mas cercano a la mitad
 void dividir_pregunta(const char texto[], char linea1[], char linea2[])
 {
     int total = 0, i, j = 0, corte = -1, dist, mejor_dist = 100000;
@@ -164,7 +158,6 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
         recursos,
         recursos.progreso.preguntas_completadas);
 
-    // Si la pregunta mide mas que este ancho se divide en dos renglones
     int ancho_max_linea = (int)(ancho * 0.50f);
     int tam_fuente = 24;
     char linea1[256], linea2[256];
@@ -196,14 +189,14 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
     int separacion = 4;
     int alto_texto = tam_fuente;
 
-    if (dos_lineas == 1)
+    if (dos_lineas)
     {
         alto_texto = tam_fuente * 2 + separacion;
     }
 
     int pos_y = 115;
 
-    if (dos_lineas == 1)
+    if (dos_lineas)
     {
         pos_y = 106;
     }
@@ -211,22 +204,18 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
     Rectangle panel = {(float)((ancho - ancho_texto) / 2 - 22), (float)pos_y - 10,
                        (float)ancho_texto + 44, (float)alto_texto + 20};
 
-    // panel de la pregunta: fondo oscuro, brillo suave y borde celeste
     DrawRectangleRounded(panel, 0.35f, 10, Fade(BLACK, 0.75f));
     DrawRectangleRoundedLinesEx(panel, 0.35f, 10, 7, Fade(SKYBLUE, 0.25f));
     DrawRectangleRoundedLinesEx(panel, 0.35f, 10, 2, SKYBLUE);
-
-    // cada renglon va centrado y con sombra para que se lea mejor
     DrawText(linea1, (ancho - ancho1) / 2 + 2, pos_y + 2, tam_fuente, BLACK);
     DrawText(linea1, (ancho - ancho1) / 2, pos_y, tam_fuente, WHITE);
 
-    if (dos_lineas == 1)
+    if (dos_lineas)
     {
         DrawText(linea2, (ancho - ancho2) / 2 + 2, pos_y + tam_fuente + separacion + 2, tam_fuente, BLACK);
         DrawText(linea2, (ancho - ancho2) / 2, pos_y + tam_fuente + separacion, tam_fuente, WHITE);
     }
 
-    // DIBUJAR LAS TRES RESPUESTAS (mismo estilo, color dorado)
     Color color_resp = {255, 190, 50, 255};
     char letras[3][2] = {"A", "B", "C"};
 
@@ -241,12 +230,9 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
             DrawRectangleRoundedLinesEx(area, 0.35f, 10, 7, Fade(color_resp, 0.25f));
             DrawRectangleRoundedLinesEx(area, 0.35f, 10, 2, color_resp);
 
-            // circulo con la letra de la opcion
             Vector2 centro = {area.x + 30, area.y + area.height / 2};
             DrawCircleV(centro, 17, color_resp);
-            DrawText(letras[i], (int)centro.x - MeasureText(letras[i], 22) / 2,
-                     (int)centro.y - 11, 22, BLACK);
-
+            DrawText(letras[i], (int)centro.x - MeasureText(letras[i], 22) / 2, (int)centro.y - 11, 22, BLACK);
             DrawText(pregunta.respuestas[i], (int)area.x + 58 + 2, (int)(area.y + (area.height - 22) / 2) + 2, 22, BLACK);
             DrawText(pregunta.respuestas[i], (int)area.x + 58, (int)(area.y + (area.height - 22) / 2), 22, WHITE);
         }
@@ -255,7 +241,7 @@ void d_pregunta(sTrecur &recursos, int ancho, int alto)
 
 void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
 {
-    if (recursos.audio_cargado == 1)
+    if (recursos.audio_cargado)
     {
         UnloadSound(recursos.audio_pregunta);
         recursos.audio_cargado = 0;
@@ -267,36 +253,21 @@ void iniciar_respuestas_pregunta(sTrecur &recursos, int ancho, int alto)
 
     cargar_audio_pregunta(recursos, id);
 
-    // Aquiii se agrego un temporizador para que la respuestas salga despues de la pregunta
     recursos.progreso.temp_espera_pregunta = 3.0f;
 
     int ancho_rectangulo;
-
-    // Cada respuesta entra desde la derecha en distinto momento (como el boceto)
     int desfase[3] = {40, 330, 0};
-
     int zona_hud = 185;
     int alto_jugable = alto - zona_hud - 40;
 
-    // INICIALIZAR LAS TRES RESPUESTAS
     for (int i = 0; i < 3; i++)
     {
-        // el rectangulo mide lo que mide su texto + circulo de la letra
         ancho_rectangulo = MeasureText(pregunta.respuestas[i], 22) + 80;
-
         recursos.respuestas_pregunta[i].posicion.x = ancho + desfase[i];
-
-        recursos.respuestas_pregunta[i].posicion.y =
-            zona_hud + (alto_jugable * i / 3) + 20;
-
+        recursos.respuestas_pregunta[i].posicion.y = zona_hud + (alto_jugable * i / 3) + 20;
         recursos.respuestas_pregunta[i].velo = 200.0f;
-
-        recursos.respuestas_pregunta[i].area_colision =
-            {
-                recursos.respuestas_pregunta[i].posicion.x,
-                recursos.respuestas_pregunta[i].posicion.y,
-                (float)ancho_rectangulo,
-                55};
+        recursos.respuestas_pregunta[i].area_colision = {recursos.respuestas_pregunta[i].posicion.x,
+                                                         recursos.respuestas_pregunta[i].posicion.y, (float)ancho_rectangulo, 55};
 
         recursos.respuestas_pregunta[i].activo = 1;
     }
@@ -309,9 +280,6 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
 
     if (recursos.progreso.preguntas_completadas < 3)
     {
-
-        // siguiente parte de el temp de preguntas
-
         if (recursos.progreso.temp_espera_pregunta > 0)
         {
             recursos.progreso.temp_espera_pregunta -= tiempo;
@@ -323,7 +291,7 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
 
             for (int i = 0; i < 3; i++)
             {
-                if (recursos.respuestas_pregunta[i].activo == 1)
+                if (recursos.respuestas_pregunta[i].activo)
                 {
                     recursos.respuestas_pregunta[i].posicion.x -= recursos.respuestas_pregunta[i].velo * tiempo;
 
@@ -335,13 +303,11 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
                         respuesta_salio = 1;
                     }
 
-                    if (recursos.respuestas_pregunta[i].activo == 1)
+                    if (recursos.respuestas_pregunta[i].activo)
                     {
                         if (CheckCollisionRecs(recursos.nave.area_colision, recursos.respuestas_pregunta[i].area_colision))
                         {
-
                             listo = 1;
-
                             if (i == pregunta.respuesta_correcta)
                             {
                                 sumar_puntos(recursos, 10);
@@ -352,7 +318,7 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
                             {
                                 restar_puntos(recursos, 10);
                                 recursos.progreso.vidas--;
-                                PlaySound(recursos.sonidos.resp_incorrecta); // <-- nuevo
+                                PlaySound(recursos.sonidos.resp_incorrecta);
                                 PlaySound(recursos.sonidos.pierde_vida);
                             }
 
@@ -376,7 +342,6 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
                 }
             }
 
-            // VERIFICAR SI LAS TRES RESPUESTAS SALIERON DE LA PANTALLA
             for (int i = 0; i < 3; i++)
             {
                 if (recursos.respuestas_pregunta[i].activo == 0)
@@ -389,7 +354,7 @@ void actualizar_respuestas_pregunta(sTrecur &recursos, pantalla_juego &pantalla)
             {
                 if (listo == 0)
                 {
-                    if (respuesta_salio == 1)
+                    if (respuesta_salio)
                     {
                         restar_puntos(recursos, 10);
                         recursos.progreso.preguntas_completadas++;
@@ -406,8 +371,6 @@ void reiniciar_pregunta(sTrecur &recursos, int ancho, int alto)
     iniciar_respuestas_pregunta(recursos, ancho, alto);
 }
 
-////// desafio
-
 void d_desafio(sTrecur &recursos, pantalla_juego &pantalla, int ancho, int alto)
 {
     int i;
@@ -417,41 +380,41 @@ void d_desafio(sTrecur &recursos, pantalla_juego &pantalla, int ancho, int alto)
     int pos_x = (ancho - ancho_texto) / 2;
     int pos_y = 115;
 
-    // panel de la pregunta (igual que en las preguntas normales)
     Rectangle panel = {(float)pos_x - 22, (float)pos_y - 10, (float)ancho_texto + 44, (float)tam_fuente + 20};
 
     DrawRectangleRounded(panel, 0.35f, 10, Fade(BLACK, 0.75f));
     DrawRectangleRoundedLinesEx(panel, 0.35f, 10, 7, Fade(SKYBLUE, 0.25f));
     DrawRectangleRoundedLinesEx(panel, 0.35f, 10, 2, SKYBLUE);
-
     DrawText(recursos.pregu_planet.pregunta, pos_x + 2, pos_y + 2, tam_fuente, BLACK);
     DrawText(recursos.pregu_planet.pregunta, pos_x, pos_y, tam_fuente, WHITE);
 
-    // respuestas (planetas) con el mismo estilo dorado
     Color color_resp = {255, 190, 50, 255};
     char letras[3][2] = {"A", "B", "C"};
 
     for (i = 0; i < 3; i++)
     {
-        if (recursos.respuestas_desafio[i].activo == 1 && recursos.progreso.temp_espera_desafio <= 0)
+        if (recursos.respuestas_desafio[i].activo)
         {
-            int planeta = recursos.pregu_planet.respuestas[i];
+            if (recursos.progreso.temp_espera_desafio <= 0)
+            {
+                int planeta = recursos.pregu_planet.respuestas[i];
 
-            Rectangle area = recursos.respuestas_desafio[i].area_colision;
+                Rectangle area = recursos.respuestas_desafio[i].area_colision;
 
-            DrawRectangleRounded(area, 0.35f, 10, Fade(BLACK, 0.75f));
-            DrawRectangleRoundedLinesEx(area, 0.35f, 10, 7, Fade(color_resp, 0.25f));
-            DrawRectangleRoundedLinesEx(area, 0.35f, 10, 2, color_resp);
+                DrawRectangleRounded(area, 0.35f, 10, Fade(BLACK, 0.75f));
+                DrawRectangleRoundedLinesEx(area, 0.35f, 10, 7, Fade(color_resp, 0.25f));
+                DrawRectangleRoundedLinesEx(area, 0.35f, 10, 2, color_resp);
 
-            Vector2 centro = {area.x + 30, area.y + area.height / 2};
-            DrawCircleV(centro, 17, color_resp);
-            DrawText(letras[i], (int)centro.x - MeasureText(letras[i], 22) / 2,
-                     (int)centro.y - 11, 22, BLACK);
+                Vector2 centro = {area.x + 30, area.y + area.height / 2};
+                DrawCircleV(centro, 17, color_resp);
+                DrawText(letras[i], (int)centro.x - MeasureText(letras[i], 22) / 2,
+                         (int)centro.y - 11, 22, BLACK);
 
-            const char *texto = recursos.nombres_planetas[planeta];
+                const char *texto = recursos.nombres_planetas[planeta];
 
-            DrawText(texto, (int)area.x + 58 + 2, (int)(area.y + (area.height - 22) / 2) + 2, 22, BLACK);
-            DrawText(texto, (int)area.x + 58, (int)(area.y + (area.height - 22) / 2), 22, WHITE);
+                DrawText(texto, (int)area.x + 58 + 2, (int)(area.y + (area.height - 22) / 2) + 2, 22, BLACK);
+                DrawText(texto, (int)area.x + 58, (int)(area.y + (area.height - 22) / 2), 22, WHITE);
+            }
         }
     }
 }
@@ -469,22 +432,18 @@ void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla)
 
     for (i = 0; i < 3; i++)
     {
-        if (recursos.respuestas_desafio[i].activo == 1)
+        if (recursos.respuestas_desafio[i].activo)
         {
             recursos.respuestas_desafio[i].posicion.x -= recursos.respuestas_desafio[i].velo * tiempo;
-
             recursos.respuestas_desafio[i].area_colision.x = recursos.respuestas_desafio[i].posicion.x;
 
-            // COMPROBAR COLISION CON LA NAVE
             if (CheckCollisionRecs(recursos.nave.area_colision, recursos.respuestas_desafio[i].area_colision))
             {
-                // DESACTIVAR LAS TRES RESPUESTAS
                 for (j = 0; j < 3; j++)
                 {
                     recursos.respuestas_desafio[j].activo = 0;
                 }
 
-                // COMPROBAR SI EL PLANETA ES CORRECTO
                 if (i == recursos.pregu_planet.respuesta_correcta)
                 {
                     if (recursos.progreso.vidas > 0)
@@ -492,9 +451,7 @@ void actualizar_desafio(sTrecur &recursos, pantalla_juego &pantalla)
                         if (recursos.progreso.preguntas_correctas >= 2)
                         {
                             sig = recursos.progreso.nivel_actual + 1;
-
                             recursos.planteas.desblo[7 - sig] = true;
-
                             recursos.progreso.nivel_actual = sig;
                         }
                         else
@@ -568,7 +525,7 @@ void generar_respuestas_desafio(sTrecur &recursos)
             }
         }
 
-        if (valida == 1)
+        if (valida)
         {
             for (int i = 0; i < 3; i++)
             {
@@ -588,38 +545,24 @@ void generar_respuestas_desafio(sTrecur &recursos)
 void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto)
 {
     int i;
-
     generar_respuestas_desafio(recursos);
-
     PlaySound(recursos.sonidos.desafio);
-
     recursos.progreso.temp_espera_desafio = 3.0f;
 
     int zona_hud = 185;
     int alto_jugable = alto - zona_hud - 40;
-
     int desfase[3] = {40, 330, 0};
     int ancho_rectangulo;
 
     for (i = 0; i < 3; i++)
     {
         int planeta = recursos.pregu_planet.respuestas[i];
-
-        // el rectangulo mide lo que mide el nombre + circulo de la letra
         ancho_rectangulo = MeasureText(recursos.nombres_planetas[planeta], 22) + 80;
-
         recursos.respuestas_desafio[i].posicion.x = ancho + desfase[i];
         recursos.respuestas_desafio[i].posicion.y = zona_hud + (alto_jugable * i / 3) + 20;
-
         recursos.respuestas_desafio[i].velo = 200.0f;
-
-        recursos.respuestas_desafio[i].area_colision =
-            {
-                recursos.respuestas_desafio[i].posicion.x,
-                recursos.respuestas_desafio[i].posicion.y,
-                (float)ancho_rectangulo,
-                55};
-
+        recursos.respuestas_desafio[i].area_colision = {recursos.respuestas_desafio[i].posicion.x,
+                                                        recursos.respuestas_desafio[i].posicion.y, (float)ancho_rectangulo, 55};
         recursos.respuestas_desafio[i].activo = 1;
     }
 }
@@ -627,9 +570,7 @@ void iniciar_respuestas_desafio(sTrecur &recursos, int ancho, int alto)
 int obtener_id_pregunta(sTrecur &recursos, int numero)
 {
     int nivel = recursos.progreso.nivel_actual + 1;
-
     int indice = recursos.progreso.preguntas_seleccionadas[numero] + 1;
-
     return (nivel * 10) + indice;
 }
 
@@ -645,14 +586,12 @@ int obtener_nombre_audio(int id, char nombre_audio[])
         sTaudio audio;
 
         int inicio = 0;
-        int fin = 47; // 48 registros: índices del 0 al 47
+        int fin = 47;
 
         while (inicio <= fin)
         {
             int medio = (inicio + fin) / 2;
-
             fseek(arch, medio * sizeof(sTaudio), SEEK_SET);
-
             fread(&audio, sizeof(sTaudio), 1, arch);
 
             if (audio.id_pregunta == id)
@@ -661,13 +600,16 @@ int obtener_nombre_audio(int id, char nombre_audio[])
                 encontrado = 1;
                 break;
             }
-            else if (audio.id_pregunta < id)
-            {
-                inicio = medio + 1;
-            }
             else
             {
-                fin = medio - 1;
+                if (audio.id_pregunta < id)
+                {
+                    inicio = medio + 1;
+                }
+                else
+                {
+                    fin = medio - 1;
+                }
             }
         }
 
