@@ -108,6 +108,7 @@ typedef struct
     int nivel_actual;
     int vidas;
     int puntuacion;
+    int puntuacion_inicio_nivel;
     float temp_nivel;
     float temp_rest;
     int preguntas_completadas;
@@ -227,7 +228,7 @@ void sumar_puntos(sTrecur &recursos, int puntos)
 
     if (n >= 0)
     {
-        if(n<8)
+        if (n < 8)
         {
             recursos.puntos_n[n] += puntos;
             actualizar_puntuacion(recursos);
@@ -241,7 +242,7 @@ void restar_puntos(sTrecur &recursos, int puntos)
 
     if (n >= 0)
     {
-        if(n<8)
+        if (n < 8)
         {
             recursos.puntos_n[n] -= puntos;
 
@@ -261,7 +262,7 @@ void reiniciar_puntos_nivel(sTrecur &recursos)
 
     if (n >= 0)
     {
-        if(n<8)
+        if (n < 8)
         {
             recursos.puntos_n[n] = 0;
             actualizar_puntuacion(recursos);

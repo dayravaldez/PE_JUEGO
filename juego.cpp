@@ -199,6 +199,7 @@ void cargar(sTrecur &recursos)
         recursos.puntos_n[k] = 0;
     }
     recursos.progreso.puntuacion = 0;
+    recursos.progreso.puntuacion_inicio_nivel = 0;
 }
 
 void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
@@ -244,6 +245,14 @@ void d_menu(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
         {
             if (recursos.progreso.nivel_actual != -1)
             {
+                recursos.progreso.puntuacion -= recursos.puntos_n[recursos.progreso.nivel_actual];
+
+                // REINICIAR LOS PUNTOS GUARDADOS DEL NIVEL
+                recursos.puntos_n[recursos.progreso.nivel_actual] = 0;
+
+                // GUARDAR LA PUNTUACION INICIAL
+                recursos.progreso.puntuacion_inicio_nivel = recursos.progreso.puntuacion;
+
                 reiniciar_puntos_nivel(recursos);
                 pantalla = juego;
             }
@@ -495,6 +504,9 @@ void d_juego(pantalla_juego &pantalla, int ancho, int alto, sTrecur &recursos)
             // COMPROBAR SI SE DESBLOQUEO EL SIGUIENTE PLANETA
             if (recursos.progreso.nivel_actual != nivel_anterior)
             {
+
+                recursos.puntos_n[nivel_anterior] = recursos.progreso.puntuacion - recursos.progreso.puntuacion_inicio_nivel;
+
                 PlaySound(recursos.sonidos.nivel_completado);
                 configurar_nivel(recursos);
                 reiniciar_puntos_nivel(recursos);
@@ -669,6 +681,7 @@ void seleccionar_planeta(sTrecur &recursos, pantalla_juego &pantalla)
                 {
                     PlaySound(recursos.sonidos.click_boton);
                     recursos.progreso.nivel_actual = 7 - i;
+
                     configurar_nivel(recursos);
                 }
 
@@ -755,9 +768,7 @@ void configurar_nivel(sTrecur &recursos)
         recursos.respuestas_desafio[i].activo = 0;
     }
 
-    if (recursos.puntos_n[recursos.progreso.nivel_actual] > 0)
-    {
-        recursos.progreso.puntuacion = recursos.progreso.puntuacion - recursos.puntos_n[recursos.progreso.nivel_actual];
-        recursos.puntos_n[recursos.progreso.nivel_actual] = 0;
-    }
+   
 }
+
+
